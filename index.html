@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dopamine Detox Tracker</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1a1a2e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0f0f1a;
+            --bg-secondary: #1a1a2e;
+            --bg-card: #16213e;
+            --accent: #e94560;
+            --accent-hover: #ff6b6b;
+            --success: #00d9a6;
+            --warning: #ffd93d;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --border: #2a2a4a;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+            padding-bottom: 100px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .streak-display {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 15px;
+        }
+
+        .streak-item {
+            text-align: center;
+        }
+
+        .streak-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--success);
+        }
+
+        .streak-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .date-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            background: var(--bg-secondary);
+            padding: 15px;
+            border-radius: 12px;
+        }
+
+        .date-nav button {
+            background: var(--bg-card);
+            border: none;
+            color: var(--text-primary);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.2s;
+        }
+
+        .date-nav button:hover {
+            background: var(--accent);
+        }
+
+        .current-date {
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .section {
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-icon {
+            font-size: 1.1rem;
+        }
+
+        .schedule-card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .schedule-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+            gap: 15px;
+            transition: background 0.2s;
+        }
+
+        .schedule-item:last-child {
+            border-bottom: none;
+        }
+
+        .schedule-item:hover {
+            background: rgba(233, 69, 96, 0.05);
+        }
+
+        .time-badge {
+            min-width: 70px;
+            text-align: center;
+            padding: 6px 10px;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .activity-info {
+            flex: 1;
+        }
+
+        .activity-name {
+            font-weight: 500;
+            margin-bottom: 3px;
+        }
+
+        .activity-desc {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--border);
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .checkbox:hover {
+            border-color: var(--accent);
+        }
+
+        .checkbox.checked {
+            background: var(--success);
+            border-color: var(--success);
+        }
+
+        .checkbox.checked::after {
+            content: '✓';
+            color: white;
+            font-size: 0.8rem;
+        }
+
+        .checkbox.completed {
+            opacity: 0.5;
+        }
+
+        .activity-name.completed {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+
+        .habits-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .habit-card {
+            background: var(--bg-card);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+
+        .habit-card:hover {
+            border-color: var(--accent);
+        }
+
+        .habit-card.completed {
+            border-color: var(--success);
+            background: rgba(0, 217, 166, 0.1);
+        }
+
+        .habit-icon {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+
+        .habit-name {
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .avoid-list {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 15px;
+        }
+
+        .avoid-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .avoid-item:last-child {
+            border-bottom: none;
+        }
+
+        .avoid-icon {
+            width: 36px;
+            height: 36px;
+            background: rgba(233, 69, 96, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+
+        .avoid-text {
+            flex: 1;
+        }
+
+        .avoid-name {
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .avoid-desc {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .timer-section {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .timer-display {
+            font-size: 3rem;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+            margin: 20px 0;
+            color: var(--success);
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .timer-btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .timer-btn.primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .timer-btn.primary:hover {
+            background: var(--accent-hover);
+        }
+
+        .timer-btn.secondary {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .timer-btn.secondary:hover {
+            background: var(--border);
+        }
+
+        .add-activity {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .add-activity h3 {
+            margin-bottom: 15px;
+            font-size: 1rem;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .input-row input {
+            flex: 1;
+            padding: 12px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+
+        .input-row input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .input-row input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .add-btn {
+            padding: 12px 20px;
+            background: var(--accent);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .add-btn:hover {
+            background: var(--accent-hover);
+        }
+
+        .custom-activities {
+            margin-top: 15px;
+        }
+
+        .custom-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .custom-item .delete-btn {
+            background: none;
+            border: none;
+            color: var(--accent);
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 5px;
+        }
+
+        .motivational-quote {
+            background: linear-gradient(135deg, var(--bg-card), var(--bg-secondary));
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            margin-top: 20px;
+            border-left: 4px solid var(--accent);
+        }
+
+        .quote-text {
+            font-style: italic;
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        .quote-author {
+            margin-top: 10px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        @media (max-width: 500px) {
+            body {
+                padding: 15px;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            .streak-display {
+                gap: 20px;
+            }
+
+            .streak-number {
+                font-size: 1.5rem;
+            }
+
+            .habits-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .timer-display {
+                font-size: 2.5rem;
+            }
+
+            .input-row {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Dopamine Detox Tracker</h1>
+            <p style="color: var(--text-secondary); font-size: 0.9rem;">Reclaim your focus and energy</p>
+            <div class="streak-display">
+                <div class="streak-item">
+                    <div class="streak-number" id="currentStreak">0</div>
+                    <div class="streak-label">Day Streak</div>
+                </div>
+                <div class="streak-item">
+                    <div class="streak-number" id="totalDays">0</div>
+                    <div class="streak-label">Total Days</div>
+                </div>
+                <div class="streak-item">
+                    <div class="streak-number" id="completionRate">0%</div>
+                    <div class="streak-label">Completion</div>
+                </div>
+            </div>
+        </header>
+
+        <div class="date-nav">
+            <button onclick="changeDate(-1)">◀</button>
+            <span class="current-date" id="currentDate"></span>
+            <button onclick="changeDate(1)">▶</button>
+        </div>
+
+        <div class="section">
+            <div class="section-title">
+                <span class="section-icon">⏰</span>
+                Daily Schedule
+            </div>
+            <div class="schedule-card" id="scheduleList"></div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">
+                <span class="section-icon">✅</span>
+                Daily Habits
+            </div>
+            <div class="habits-grid" id="habitsGrid"></div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">
+                <span class="section-icon">🚫</span>
+                Things to Avoid
+            </div>
+            <div class="avoid-list" id="avoidList"></div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">
+                <span class="section-icon">⏱️</span>
+                Focus Timer
+            </div>
+            <div class="timer-section">
+                <div class="timer-display" id="timerDisplay">25:00</div>
+                <div class="timer-controls">
+                    <button class="timer-btn primary" id="timerBtn" onclick="toggleTimer()">Start</button>
+                    <button class="timer-btn secondary" onclick="resetTimer()">Reset</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="add-activity">
+            <h3>➕ Add Custom Activity</h3>
+            <div class="input-row">
+                <input type="text" id="activityTime" placeholder="Time (e.g., 7:00 AM)" style="flex: 0.5;">
+                <input type="text" id="activityName" placeholder="Activity name">
+            </div>
+            <div class="input-row">
+                <input type="text" id="activityDesc" placeholder="Description (optional)">
+                <button class="add-btn" onclick="addCustomActivity()">Add</button>
+            </div>
+            <div class="custom-activities" id="customActivities"></div>
+        </div>
+
+        <div class="motivational-quote">
+            <div class="quote-text" id="quoteText"></div>
+            <div class="quote-author" id="quoteAuthor"></div>
+        </div>
+    </div>
+
+    <script>
+        // Data
+        const defaultSchedule = [
+            { time: '6:00 AM', name: 'Wake Up', desc: 'No phone, hydrate', icon: '🌅' },
+            { time: '6:15 AM', name: 'Meditation', desc: '15 min mindfulness', icon: '🧘' },
+            { time: '6:30 AM', name: 'Exercise', desc: '30 min workout', icon: '💪' },
+            { time: '7:00 AM', name: 'Cold Shower', desc: '2-3 min cold exposure', icon: '🚿' },
+            { time: '7:15 AM', name: 'Healthy Breakfast', desc: 'No screens while eating', icon: '🍳' },
+            { time: '8:00 AM', name: 'Deep Work Block 1', desc: '90 min focused work', icon: '📚' },
+            { time: '9:30 AM', name: 'Short Break', desc: 'Walk, stretch, no phone', icon: '🚶' },
+            { time: '10:00 AM', name: 'Deep Work Block 2', desc: '90 min focused work', icon: '📚' },
+            { time: '11:30 AM', name: 'Mindful Lunch', desc: 'No screens, eat slowly', icon: '🥗' },
+            { time: '1:00 PM', name: 'Deep Work Block 3', desc: '90 min focused work', icon: '📚' },
+            { time: '2:30 PM', name: 'Afternoon Walk', desc: '20 min nature walk', icon: '🌳' },
+            { time: '3:00 PM', name: 'Learning Time', desc: 'Read or study', icon: '📖' },
+            { time: '4:30 PM', name: 'Creative Work', desc: 'Side project or hobby', icon: '🎨' },
+            { time: '6:00 PM', name: 'Dinner', desc: 'Cook and eat mindfully', icon: '🍽️' },
+            { time: '7:00 PM', name: 'Social Time', desc: 'Family, friends, no screens', icon: '👥' },
+            { time: '8:30 PM', name: 'Wind Down', desc: 'Reading, journaling', icon: '📝' },
+            { time: '9:30 PM', name: 'Evening Routine', desc: 'Prepare for sleep', icon: '🌙' },
+            { time: '10:00 PM', name: 'Sleep', desc: '7-8 hours rest', icon: '😴' }
+        ];
+
+        const defaultHabits = [
+            { id: 'meditation', name: 'Meditate', icon: '🧘' },
+            { id: 'exercise', name: 'Exercise', icon: '💪' },
+            { id: 'cold-shower', name: 'Cold Shower', icon: '🚿' },
+            { id: 'journal', name: 'Journal', icon: '📝' },
+            { id: 'read', name: 'Read 30min', icon: '📖' },
+            { id: 'water', name: '8 Glasses Water', icon: '💧' },
+            { id: 'nature', name: 'Time in Nature', icon: '🌳' },
+            { id: 'sleep', name: 'Sleep by 10PM', icon: '😴' }
+        ];
+
+        const avoidItems = [
+            { name: 'Social Media', desc: 'Instagram, Twitter, TikTok', icon: '📱' },
+            { name: 'YouTube/Netflix', desc: 'No video streaming', icon: '📺' },
+            { name: 'News Sites', desc: 'No doom scrolling', icon: '📰' },
+            { name: 'Pornography', desc: 'Complete avoidance', icon: '🚫' },
+            { name: 'Video Games', desc: 'No gaming today', icon: '🎮' },
+            { name: 'Junk Food', desc: 'Eat clean, whole foods', icon: '🍔' },
+            { name: 'Alcohol/Substances', desc: 'Stay sober', icon: '🍺' },
+            { name: 'Gossip/Complaints', desc: 'Positive conversations only', icon: '💬' }
+        ];
+
+        const quotes = [
+            { text: "The secret of change is to focus all of your energy not on fighting the old, but on building the new.", author: "Socrates" },
+            { text: "We are what we repeatedly do. Excellence, then, is not an act, but a habit.", author: "Aristotle" },
+            { text: "The mind is everything. What you think you become.", author: "Buddha" },
+            { text: "Suffer the pain of discipline or suffer the pain of regret.", author: "Jim Rohn" },
+            { text: "Your future is created by what you do today, not tomorrow.", author: "Robert Kiyosaki" },
+            { text: "Discipline is choosing between what you want now and what you want most.", author: "Abraham Lincoln" },
+            { text: "The only way to do great work is to love what you do.", author: "Steve Jobs" },
+            { text: "It is not the mountain we conquer, but ourselves.", author: "Edmund Hillary" }
+        ];
+
+        // State
+        let currentDate = new Date();
+        let checkedItems = {};
+        let customActivities = {};
+        let timerInterval = null;
+        let timerSeconds = 25 * 60;
+        let isTimerRunning = false;
+
+        // Load data from localStorage
+        function loadData() {
+            const saved = localStorage.getItem('dopamineDetox');
+            if (saved) {
+                const data = JSON.parse(saved);
+                checkedItems = data.checkedItems || {};
+                customActivities = data.customActivities || {};
+            }
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('dopamineDetox', JSON.stringify({
+                checkedItems,
+                customActivities
+            }));
+        }
+
+        // Get date key
+        function getDateKey(date) {
+            return date.toISOString().split('T')[0];
+        }
+
+        // Format date
+        function formatDate(date) {
+            const options = { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' };
+            return date.toLocaleDateString('en-US', options);
+        }
+
+        // Change date
+        function changeDate(delta) {
+            currentDate.setDate(currentDate.getDate() + delta);
+            render();
+        }
+
+        // Toggle check
+        function toggleCheck(itemId) {
+            const dateKey = getDateKey(currentDate);
+            if (!checkedItems[dateKey]) {
+                checkedItems[dateKey] = {};
+            }
+            checkedItems[dateKey][itemId] = !checkedItems[dateKey][itemId];
+            saveData();
+            render();
+        }
+
+        // Add custom activity
+        function addCustomActivity() {
+            const timeInput = document.getElementById('activityTime');
+            const nameInput = document.getElementById('activityName');
+            const descInput = document.getElementById('activityDesc');
+
+            const time = timeInput.value.trim();
+            const name = nameInput.value.trim();
+            const desc = descInput.value.trim();
+
+            if (!time || !name) {
+                alert('Please enter both time and activity name');
+                return;
+            }
+
+            const dateKey = getDateKey(currentDate);
+            if (!customActivities[dateKey]) {
+                customActivities[dateKey] = [];
+            }
+
+            customActivities[dateKey].push({
+                time,
+                name,
+                desc,
+                id: Date.now()
+            });
+
+            // Sort by time
+            customActivities[dateKey].sort((a, b) => {
+                return timeToMinutes(a.time) - timeToMinutes(b.time);
+            });
+
+            saveData();
+            timeInput.value = '';
+            nameInput.value = '';
+            descInput.value = '';
+            render();
+        }
+
+        function timeToMinutes(time) {
+            const match = time.match(/(\d+):(\d+)\s*(AM|PM)/i);
+            if (!match) return 0;
+            let hours = parseInt(match[1]);
+            const minutes = parseInt(match[2]);
+            const period = match[3].toUpperCase();
+            if (period === 'PM' && hours !== 12) hours += 12;
+            if (period === 'AM' && hours === 12) hours = 0;
+            return hours * 60 + minutes;
+        }
+
+        // Delete custom activity
+        function deleteCustomActivity(id) {
+            const dateKey = getDateKey(currentDate);
+            if (customActivities[dateKey]) {
+                customActivities[dateKey] = customActivities[dateKey].filter(a => a.id !== id);
+                saveData();
+                render();
+            }
+        }
+
+        // Timer functions
+        function toggleTimer() {
+            if (isTimerRunning) {
+                clearInterval(timerInterval);
+                document.getElementById('timerBtn').textContent = 'Start';
+            } else {
+                timerInterval = setInterval(() => {
+                    if (timerSeconds > 0) {
+                        timerSeconds--;
+                        updateTimerDisplay();
+                    } else {
+                        clearInterval(timerInterval);
+                        isTimerRunning = false;
+                        document.getElementById('timerBtn').textContent = 'Start';
+                        alert('Timer complete! Great focus session!');
+                    }
+                }, 1000);
+                document.getElementById('timerBtn').textContent = 'Pause';
+            }
+            isTimerRunning = !isTimerRunning;
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            timerSeconds = 25 * 60;
+            isTimerRunning = false;
+            document.getElementById('timerBtn').textContent = 'Start';
+            updateTimerDisplay();
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timerSeconds / 60);
+            const seconds = timerSeconds % 60;
+            document.getElementById('timerDisplay').textContent =
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // Calculate stats
+        function calculateStats() {
+            const dateKey = getDateKey(currentDate);
+            const todayData = checkedItems[dateKey] || {};
+            const totalHabits = defaultHabits.length + (customActivities[dateKey]?.length || 0);
+            const completedHabits = Object.values(todayData).filter(v => v).length;
+
+            // Calculate streak
+            let streak = 0;
+            let checkDate = new Date();
+            while (true) {
+                const key = getDateKey(checkDate);
+                const dayData = checkedItems[key] || {};
+                const dayTotal = defaultHabits.length;
+                const dayCompleted = Object.values(dayData).filter(v => v).length;
+
+                if (dayCompleted >= Math.ceil(dayTotal * 0.7)) {
+                    streak++;
+                    checkDate.setDate(checkDate.getDate() - 1);
+                } else {
+                    break;
+                }
+            }
+
+            // Total days
+            const totalDays = Object.keys(checkedItems).length;
+
+            // Completion rate
+            const rate = totalHabits > 0 ? Math.round((completedHabits / totalHabits) * 100) : 0;
+
+            return { streak, totalDays, completionRate: rate };
+        }
+
+        // Render
+        function render() {
+            const dateKey = getDateKey(currentDate);
+            const todayData = checkedItems[dateKey] || {};
+            const customs = customActivities[dateKey] || [];
+
+            // Update date display
+            document.getElementById('currentDate').textContent = formatDate(currentDate);
+
+            // Update stats
+            const stats = calculateStats();
+            document.getElementById('currentStreak').textContent = stats.streak;
+            document.getElementById('totalDays').textContent = stats.totalDays;
+            document.getElementById('completionRate').textContent = stats.completionRate + '%';
+
+            // Render schedule
+            const scheduleList = document.getElementById('scheduleList');
+            scheduleList.innerHTML = defaultSchedule.map(item => {
+                const isChecked = todayData[item.name];
+                return `
+                    <div class="schedule-item">
+                        <span class="time-badge">${item.time}</span>
+                        <div class="activity-info">
+                            <div class="activity-name ${isChecked ? 'completed' : ''}">${item.name}</div>
+                            <div class="activity-desc">${item.desc}</div>
+                        </div>
+                        <div class="checkbox ${isChecked ? 'checked' : ''}" onclick="toggleCheck('${item.name}')"></div>
+                    </div>
+                `;
+            }).join('');
+
+            // Add custom activities to schedule
+            customs.forEach(item => {
+                const isChecked = todayData['custom_' + item.id];
+                scheduleList.innerHTML += `
+                    <div class="schedule-item">
+                        <span class="time-badge">${item.time}</span>
+                        <div class="activity-info">
+                            <div class="activity-name ${isChecked ? 'completed' : ''}">${item.name}</div>
+                            <div class="activity-desc">${item.desc}</div>
+                        </div>
+                        <div class="checkbox ${isChecked ? 'checked' : ''}" onclick="toggleCheck('custom_${item.id}')"></div>
+                    </div>
+                `;
+            });
+
+            // Render habits
+            const habitsGrid = document.getElementById('habitsGrid');
+            habitsGrid.innerHTML = defaultHabits.map(habit => {
+                const isChecked = todayData[habit.id];
+                return `
+                    <div class="habit-card ${isChecked ? 'completed' : ''}" onclick="toggleCheck('${habit.id}')">
+                        <div class="habit-icon">${habit.icon}</div>
+                        <div class="habit-name">${habit.name}</div>
+                    </div>
+                `;
+            }).join('');
+
+            // Render avoid list
+            const avoidList = document.getElementById('avoidList');
+            avoidList.innerHTML = avoidItems.map(item => `
+                <div class="avoid-item">
+                    <div class="avoid-icon">${item.icon}</div>
+                    <div class="avoid-text">
+                        <div class="avoid-name">${item.name}</div>
+                        <div class="avoid-desc">${item.desc}</div>
+                    </div>
+                </div>
+            `).join('');
+
+            // Render custom activities list
+            const customActivitiesEl = document.getElementById('customActivities');
+            customActivitiesEl.innerHTML = customs.map(item => `
+                <div class="custom-item">
+                    <span>${item.time} - ${item.name}</span>
+                    <button class="delete-btn" onclick="deleteCustomActivity(${item.id})">×</button>
+                </div>
+            `).join('');
+
+            // Random quote
+            const quote = quotes[Math.floor(Math.random() * quotes.length)];
+            document.getElementById('quoteText').textContent = `"${quote.text}"`;
+            document.getElementById('quoteAuthor').textContent = `— ${quote.author}`;
+        }
+
+        // Initialize
+        loadData();
+        render();
+        updateTimerDisplay();
+    </script>
+</body>
+</html>

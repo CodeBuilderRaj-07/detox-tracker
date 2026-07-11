@@ -1,0 +1,7 @@
+node_modules/
+.env
+server/db/detox.db
+server/db/detox.db-wal
+server/db/detox.db-shm
+.DS_Store
+*.log
