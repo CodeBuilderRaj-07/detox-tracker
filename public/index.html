@@ -3,16 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>Detox — Reset Your Life</title>
 <meta name="theme-color" content="#07070a">
+<meta name="description" content="Dopamine Detox Tracker — Rewire your brain, build discipline, and reclaim your life. Track habits, journal, log trades, and stay focused.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<meta property="og:title" content="Detox — Reset Your Life">
+<meta property="og:description" content="Dopamine detox tracker. Rewire your brain. Reclaim your life.">
+<meta property="og:type" content="website">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<title>Detox — Reset Your Life</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..900&display=swap" rel="stylesheet">
+<link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..900&display=swap" as="style">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..900&display=swap">
 <link rel="stylesheet" href="/css/main.css">
 </head>
 <body>
 <div id="toasts"></div>
 
-<!-- ===== AUTH ===== -->
 <div id="auth-view" class="view active">
   <div class="bg-orbs"><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div></div>
   <div class="auth-wrap">
@@ -45,7 +55,6 @@
   </div>
 </div>
 
-<!-- ===== APP ===== -->
 <div id="app-view" class="view">
   <header class="top">
     <div class="top-l">
@@ -68,38 +77,34 @@
     <button class="da" onclick="shiftDay(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg></button>
   </div>
 
-  <!-- Dashboard Stats -->
-  <div class="dash-strip">
+  <div class="dash-strip" id="dash-strip">
     <div class="dash-item" onclick="showStats()">
       <div class="dash-ring-wrap">
         <svg class="dash-ring-svg" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" class="dash-ring-bg"/><circle cx="20" cy="20" r="17" class="dash-ring-fg" id="dash-ring"/></svg>
-        <span class="dash-ring-txt" id="dash-pct">0%</span>
+        <span class="dash-ring-txt" id="dash-pct">--%</span>
       </div>
       <span class="dash-lbl">Today</span>
     </div>
-    <div class="dash-item"><span class="dash-val fire-num" id="dash-streak">0</span><span class="dash-lbl">🔥 Streak</span></div>
+    <div class="dash-item"><span class="dash-val fire-num" id="dash-streak">--</span><span class="dash-lbl">Streak</span></div>
     <div class="dash-item">
       <div class="xp-bar-bg"><div class="xp-bar-fg" id="xp-bar" style="width:0%"></div></div>
-      <span class="dash-lbl"><span id="xp-lvl">Lvl 1</span> · <span id="xp-pts">0 XP</span></span>
+      <span class="dash-lbl"><span id="xp-lvl">Lvl 1</span> <span id="xp-pts">0 XP</span></span>
     </div>
   </div>
 
-  <!-- Schedule Banner -->
   <div class="sched-b" onclick="openScheds()">
     <div class="sched-b-l">
       <span class="sched-b-icon">📋</span>
-      <div><span class="sched-b-name" id="sched-name">No schedule set</span><span class="sched-b-sub">Tap to choose a template</span></div>
+      <div><span class="sched-b-name" id="sched-name">No schedule set</span><span class="sched-b-sub" id="sched-b-sub">Tap to choose a template</span></div>
     </div>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="sched-b-arr"><path d="M9 18l6-6-6-6"/></svg>
   </div>
 
-  <!-- Quote -->
   <div class="quote-bar" id="quote-bar">
     <span class="quote-icon">💡</span>
-    <span class="quote-txt" id="quote-txt">The secret of getting ahead is getting started.</span>
+    <span class="quote-txt" id="quote-txt">Loading...</span>
   </div>
 
-  <!-- Navigation -->
   <nav class="nav-bar">
     <button class="nav-item act" data-page="today" onclick="goPage('today')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
@@ -123,22 +128,19 @@
     </button>
   </nav>
 
-  <!-- Pages -->
   <main class="pages">
-    <!-- TODAY -->
     <section id="pg-today" class="page act">
       <div class="pg-head"><h2>Your Day</h2></div>
       <div id="today-next" class="next-card">
         <span class="next-lbl">Next Up</span>
         <div class="next-row"><span class="next-time" id="next-time">--:--</span><span class="next-name" id="next-name">Set up a schedule</span></div>
       </div>
-      <div class="pg-head" style="margin-top:20px"><h3>Today's Timeline</h3></div>
+      <div class="pg-head" style="margin-top:20px"><h3>Timeline</h3></div>
       <div id="timeline" class="tl"></div>
-      <div class="pg-head" style="margin-top:20px"><h3>Things to Avoid</h3><span class="ct" id="avoid-ct">0/8</span></div>
+      <div class="pg-head" style="margin-top:20px"><h3>Things to Avoid</h3><span class="ct" id="avoid-ct">0/0</span></div>
       <div id="avoid-grid" class="avoid-g"></div>
     </section>
 
-    <!-- SCHEDULE -->
     <section id="pg-schedule" class="page">
       <div class="pg-head"><h2>Full Schedule</h2><button class="btn-sm" onclick="openScheds()">Change</button></div>
       <div id="sched-tl" class="tl"></div>
@@ -162,19 +164,17 @@
       </div>
     </section>
 
-    <!-- HABITS -->
     <section id="pg-habits" class="page">
       <div class="pg-head"><h2>Daily Habits</h2><button class="icn" onclick="openAddHabit()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button></div>
       <div id="habits-g" class="habits-g"></div>
     </section>
 
-    <!-- JOURNAL -->
     <section id="pg-journal" class="page">
       <div class="pg-head"><h2>Journal</h2></div>
       <div class="jc"><h4>Mood</h4><div class="emoji-r" id="mood-r">
-        <button onclick="setMood(1)" data-v="1">😫</button><button onclick="setMood(2)" data-v="2">😔</button>
-        <button onclick="setMood(3)" data-v="3">😐</button><button onclick="setMood(4)" data-v="4">🙂</button>
-        <button onclick="setMood(5)" data-v="5">😊</button>
+        <button onclick="setMood(1)" data-v="1" title="Awful">😫</button><button onclick="setMood(2)" data-v="2" title="Bad">😔</button>
+        <button onclick="setMood(3)" data-v="3" title="Okay">😐</button><button onclick="setMood(4)" data-v="4" title="Good">🙂</button>
+        <button onclick="setMood(5)" data-v="5" title="Great">😊</button>
       </div></div>
       <div class="jc"><h4>Energy</h4><div class="energy-r" id="energy-r">
         <button onclick="setEnergy(1)" data-v="1">1</button><button onclick="setEnergy(2)" data-v="2">2</button>
@@ -185,7 +185,6 @@
       <button class="glow-btn" onclick="saveJournal()" style="margin-top:4px"><span>Save Entry</span></button>
     </section>
 
-    <!-- TRADES -->
     <section id="pg-trades" class="page">
       <div class="pg-head"><h2>Trades</h2><button class="icn" onclick="openAddTrade()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button></div>
       <div id="trades-l" class="trades-l"></div>
@@ -193,7 +192,6 @@
   </main>
 </div>
 
-<!-- ===== MODAL ===== -->
 <div id="modal" class="modal-bg" onclick="closeModal()">
   <div class="modal-sh" onclick="event.stopPropagation()">
     <div class="modal-hn"></div>
@@ -202,6 +200,11 @@
   </div>
 </div>
 
-<script src="/js/app.js"></script>
+<script defer src="/js/app.js"></script>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+}
+</script>
 </body>
 </html>
