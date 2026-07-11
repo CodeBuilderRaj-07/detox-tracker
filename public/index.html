@@ -1,291 +1,207 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Detox</title>
-    <meta name="theme-color" content="#0a0a0f">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/main.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>Detox — Reset Your Life</title>
+<meta name="theme-color" content="#07070a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/main.css">
 </head>
 <body>
-    <!-- Toast Container -->
-    <div id="toast-container"></div>
+<div id="toasts"></div>
 
-    <!-- ============ AUTH SCREEN ============ -->
-    <div id="auth-screen" class="screen active">
-        <div class="auth-bg">
-            <div class="auth-orb auth-orb-1"></div>
-            <div class="auth-orb auth-orb-2"></div>
-        </div>
-        <div class="auth-content">
-            <div class="auth-logo">
-                <div class="logo-glow"></div>
-                <div class="logo-box">
-                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 2L2 7l10 5 10-5-10-5z"/>
-                        <path d="M2 17l10 5 10-5"/>
-                        <path d="M2 12l10 5 10-5"/>
-                    </svg>
-                </div>
-                <h1>Detox</h1>
-                <p class="tagline">Rewire your brain. Reclaim your life.</p>
-            </div>
-
-            <div id="auth-card" class="auth-card">
-                <div id="auth-tabs" class="auth-tabs">
-                    <button class="auth-tab active" onclick="switchAuthTab('login')">Sign In</button>
-                    <button class="auth-tab" onclick="switchAuthTab('register')">Sign Up</button>
-                    <div class="auth-tab-indicator"></div>
-                </div>
-
-                <div id="login-view" class="auth-view active">
-                    <div class="input-group">
-                        <input type="email" id="login-email" placeholder=" " autocomplete="email">
-                        <label>Email address</label>
-                    </div>
-                    <div class="input-group">
-                        <input type="password" id="login-password" placeholder=" " autocomplete="current-password">
-                        <label>Password</label>
-                    </div>
-                    <button class="btn-glow" onclick="doLogin()">
-                        <span>Sign In</span>
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-                    </button>
-                </div>
-
-                <div id="register-view" class="auth-view">
-                    <div class="input-group">
-                        <input type="text" id="reg-username" placeholder=" " autocomplete="username">
-                        <label>Username</label>
-                    </div>
-                    <div class="input-group">
-                        <input type="email" id="reg-email" placeholder=" " autocomplete="email">
-                        <label>Email address</label>
-                    </div>
-                    <div class="input-group">
-                        <input type="password" id="reg-password" placeholder=" " autocomplete="new-password">
-                        <label>Password (6+ chars)</label>
-                    </div>
-                    <button class="btn-glow" onclick="doRegister()">
-                        <span>Create Account</span>
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-                    </button>
-                </div>
-
-                <div id="auth-error" class="auth-error"></div>
-            </div>
-        </div>
+<!-- ===== AUTH ===== -->
+<div id="auth-view" class="view active">
+  <div class="bg-orbs"><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div></div>
+  <div class="auth-wrap">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      </div>
+      <h1>detox</h1>
+      <p>Rewire your brain. Reclaim your life.</p>
     </div>
-
-    <!-- ============ MAIN APP ============ -->
-    <div id="app-screen" class="screen">
-        <!-- Top Bar -->
-        <header class="topbar">
-            <div class="topbar-left">
-                <div class="avatar-ring">
-                    <div class="avatar" id="avatar">U</div>
-                </div>
-                <div class="topbar-info">
-                    <span class="topbar-greeting" id="greeting">Good morning</span>
-                    <span class="topbar-name" id="display-name">User</span>
-                </div>
-            </div>
-            <div class="topbar-right">
-                <button class="topbar-btn" onclick="openStats()" title="Stats">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="12" width="4" height="8" rx="1"/><rect x="10" y="8" width="4" height="12" rx="1"/><rect x="17" y="4" width="4" height="16" rx="1"/></svg>
-                </button>
-                <button class="topbar-btn" onclick="doLogout()" title="Sign out">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-                </button>
-            </div>
-        </header>
-
-        <!-- Date Picker -->
-        <div class="date-strip">
-            <button class="date-arrow" onclick="shiftDate(-1)">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
-            </button>
-            <div class="date-display" id="date-display">
-                <span class="date-day" id="date-day">Today</span>
-                <span class="date-full" id="date-full"></span>
-            </div>
-            <button class="date-arrow" onclick="shiftDate(1)">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
-            </button>
-        </div>
-
-        <!-- Stats Strip -->
-        <div class="stats-strip">
-            <div class="stat-pill">
-                <span class="stat-icon fire">🔥</span>
-                <span class="stat-num" id="s-streak">0</span>
-                <span class="stat-txt">streak</span>
-            </div>
-            <div class="stat-pill">
-                <span class="stat-icon">✅</span>
-                <span class="stat-num" id="s-done">0%</span>
-                <span class="stat-txt">done</span>
-            </div>
-            <div class="stat-pill">
-                <span class="stat-icon">😐</span>
-                <span class="stat-num" id="s-mood">—</span>
-                <span class="stat-txt">mood</span>
-            </div>
-            <div class="stat-pill">
-                <span class="stat-icon">💰</span>
-                <span class="stat-num" id="s-pnl">$0</span>
-                <span class="stat-txt">P&L</span>
-            </div>
-        </div>
-
-        <!-- Active Schedule Banner -->
-        <div class="sched-banner" id="sched-banner" onclick="openSchedules()">
-            <div class="sched-banner-left">
-                <div class="sched-banner-icon">📅</div>
-                <div class="sched-banner-text">
-                    <span class="sched-banner-title" id="active-sched-name">Set up your schedule</span>
-                    <span class="sched-banner-sub">Tap to choose a template or create custom</span>
-                </div>
-            </div>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="sched-banner-arrow"><path d="M9 18l6-6-6-6"/></svg>
-        </div>
-
-        <!-- Tab Bar -->
-        <nav class="tabbar">
-            <button class="tab-item active" data-tab="schedule" onclick="switchTab('schedule')">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                <span>Schedule</span>
-            </button>
-            <button class="tab-item" data-tab="habits" onclick="switchTab('habits')">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                <span>Habits</span>
-            </button>
-            <button class="tab-item" data-tab="avoid" onclick="switchTab('avoid')">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
-                <span>Avoid</span>
-            </button>
-            <button class="tab-item" data-tab="journal" onclick="switchTab('journal')">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                <span>Journal</span>
-            </button>
-            <button class="tab-item" data-tab="trades" onclick="switchTab('trades')">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-                <span>Trades</span>
-            </button>
-        </nav>
-
-        <!-- Content Area -->
-        <main class="main-content">
-            <!-- SCHEDULE TAB -->
-            <section id="tab-schedule" class="tab-panel active">
-                <div id="schedule-list"></div>
-            </section>
-
-            <!-- HABITS TAB -->
-            <section id="tab-habits" class="tab-panel">
-                <div class="panel-header">
-                    <h2>Daily Habits</h2>
-                    <button class="add-btn" onclick="openAddHabit()">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                    </button>
-                </div>
-                <div id="habits-grid" class="habits-grid"></div>
-
-                <div class="panel-header" style="margin-top:28px">
-                    <h2>Focus Timer</h2>
-                </div>
-                <div class="timer-card">
-                    <div class="timer-ring-wrap">
-                        <svg class="timer-ring" viewBox="0 0 120 120">
-                            <circle cx="60" cy="60" r="54" class="timer-track"/>
-                            <circle cx="60" cy="60" r="54" class="timer-fill" id="timer-fill"/>
-                        </svg>
-                        <div class="timer-center">
-                            <span class="timer-time" id="timer-display">25:00</span>
-                            <span class="timer-label" id="timer-label">Focus</span>
-                        </div>
-                    </div>
-                    <div class="timer-modes">
-                        <button class="timer-mode active" data-mins="25" onclick="setTimerMode(25,this)">25m</button>
-                        <button class="timer-mode" data-mins="45" onclick="setTimerMode(45,this)">45m</button>
-                        <button class="timer-mode" data-mins="90" onclick="setTimerMode(90,this)">90m</button>
-                    </div>
-                    <div class="timer-actions">
-                        <button class="btn-primary" id="timer-btn" onclick="toggleTimer()">Start</button>
-                        <button class="btn-ghost" onclick="resetTimer()">Reset</button>
-                    </div>
-                </div>
-            </section>
-
-            <!-- AVOID TAB -->
-            <section id="tab-avoid" class="tab-panel">
-                <div class="panel-header">
-                    <h2>Resisted Today</h2>
-                    <div class="avoid-counter" id="avoid-counter">0/8</div>
-                </div>
-                <div id="avoid-list" class="avoid-list"></div>
-            </section>
-
-            <!-- JOURNAL TAB -->
-            <section id="tab-journal" class="tab-panel">
-                <div class="journal-section">
-                    <h3>How are you feeling?</h3>
-                    <div class="emoji-row" id="mood-row">
-                        <button onclick="setMood(1)" data-val="1">😫</button>
-                        <button onclick="setMood(2)" data-val="2">😔</button>
-                        <button onclick="setMood(3)" data-val="3">😐</button>
-                        <button onclick="setMood(4)" data-val="4">🙂</button>
-                        <button onclick="setMood(5)" data-val="5">😊</button>
-                    </div>
-                </div>
-                <div class="journal-section">
-                    <h3>Energy Level</h3>
-                    <div class="energy-row" id="energy-row">
-                        <button onclick="setEnergy(1)" data-val="1">1</button>
-                        <button onclick="setEnergy(2)" data-val="2">2</button>
-                        <button onclick="setEnergy(3)" data-val="3">3</button>
-                        <button onclick="setEnergy(4)" data-val="4">4</button>
-                        <button onclick="setEnergy(5)" data-val="5">5</button>
-                    </div>
-                </div>
-                <div class="journal-section">
-                    <h3>Journal</h3>
-                    <textarea id="journal-input" rows="6" placeholder="Write your thoughts, reflections, gratitude..."></textarea>
-                    <button class="btn-primary" onclick="saveJournal()" style="width:100%;margin-top:10px">Save Entry</button>
-                </div>
-            </section>
-
-            <!-- TRADES TAB -->
-            <section id="tab-trades" class="tab-panel">
-                <div class="panel-header">
-                    <h2>Trading Journal</h2>
-                    <button class="add-btn" onclick="openAddTrade()">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                    </button>
-                </div>
-                <div id="trades-list" class="trades-list"></div>
-            </section>
-        </main>
+    <div class="auth-card">
+      <div class="a-tabs">
+        <button class="a-tab act" onclick="swAuth('in')">Sign In</button>
+        <button class="a-tab" onclick="swAuth('up')">Sign Up</button>
+        <div class="a-ind"></div>
+      </div>
+      <div id="av-in" class="av act">
+        <div class="fg"><input type="email" id="li-email" autocomplete="email"><label>Email</label></div>
+        <div class="fg"><input type="password" id="li-pass" autocomplete="current-password"><label>Password</label></div>
+        <button class="glow-btn" onclick="login()"><span>Sign In</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+      </div>
+      <div id="av-up" class="av">
+        <div class="fg"><input type="text" id="re-uname" autocomplete="username"><label>Username</label></div>
+        <div class="fg"><input type="email" id="re-email" autocomplete="email"><label>Email</label></div>
+        <div class="fg"><input type="password" id="re-pass" autocomplete="new-password"><label>Password (6+)</label></div>
+        <button class="glow-btn" onclick="register()"><span>Create Account</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+      </div>
+      <div id="a-err" class="a-err"></div>
     </div>
+  </div>
+</div>
 
-    <!-- ============ MODAL ============ -->
-    <div id="modal-backdrop" class="modal-backdrop" onclick="closeModal()">
-        <div class="modal-sheet" onclick="event.stopPropagation()">
-            <div class="modal-handle"></div>
-            <div class="modal-header">
-                <h3 id="modal-title">Title</h3>
-                <button class="modal-close" onclick="closeModal()">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                </button>
-            </div>
-            <div id="modal-body" class="modal-body"></div>
-        </div>
+<!-- ===== APP ===== -->
+<div id="app-view" class="view">
+  <header class="top">
+    <div class="top-l">
+      <div class="av-r"><div class="av" id="av">U</div></div>
+      <div><span class="greet" id="greet">Morning</span><span class="uname" id="uname">User</span></div>
     </div>
+    <div class="top-r">
+      <button class="icn" onclick="showStats()" title="Stats">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="12" width="4" height="8" rx="1"/><rect x="10" y="8" width="4" height="12" rx="1"/><rect x="17" y="4" width="4" height="16" rx="1"/></svg>
+      </button>
+      <button class="icn" onclick="logout()" title="Sign out">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </button>
+    </div>
+  </header>
 
-    <script src="/js/app.js"></script>
+  <div class="date-strip">
+    <button class="da" onclick="shiftDay(-1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <div class="dd"><span id="dd-day">Today</span><span id="dd-full"></span></div>
+    <button class="da" onclick="shiftDay(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg></button>
+  </div>
+
+  <!-- Dashboard Stats -->
+  <div class="dash-strip">
+    <div class="dash-item" onclick="showStats()">
+      <div class="dash-ring-wrap">
+        <svg class="dash-ring-svg" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" class="dash-ring-bg"/><circle cx="20" cy="20" r="17" class="dash-ring-fg" id="dash-ring"/></svg>
+        <span class="dash-ring-txt" id="dash-pct">0%</span>
+      </div>
+      <span class="dash-lbl">Today</span>
+    </div>
+    <div class="dash-item"><span class="dash-val fire-num" id="dash-streak">0</span><span class="dash-lbl">🔥 Streak</span></div>
+    <div class="dash-item">
+      <div class="xp-bar-bg"><div class="xp-bar-fg" id="xp-bar" style="width:0%"></div></div>
+      <span class="dash-lbl"><span id="xp-lvl">Lvl 1</span> · <span id="xp-pts">0 XP</span></span>
+    </div>
+  </div>
+
+  <!-- Schedule Banner -->
+  <div class="sched-b" onclick="openScheds()">
+    <div class="sched-b-l">
+      <span class="sched-b-icon">📋</span>
+      <div><span class="sched-b-name" id="sched-name">No schedule set</span><span class="sched-b-sub">Tap to choose a template</span></div>
+    </div>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="sched-b-arr"><path d="M9 18l6-6-6-6"/></svg>
+  </div>
+
+  <!-- Quote -->
+  <div class="quote-bar" id="quote-bar">
+    <span class="quote-icon">💡</span>
+    <span class="quote-txt" id="quote-txt">The secret of getting ahead is getting started.</span>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="nav-bar">
+    <button class="nav-item act" data-page="today" onclick="goPage('today')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Today</span>
+    </button>
+    <button class="nav-item" data-page="schedule" onclick="goPage('schedule')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <span>Plan</span>
+    </button>
+    <button class="nav-item" data-page="habits" onclick="goPage('habits')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      <span>Habits</span>
+    </button>
+    <button class="nav-item" data-page="journal" onclick="goPage('journal')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      <span>Journal</span>
+    </button>
+    <button class="nav-item" data-page="trades" onclick="goPage('trades')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      <span>Trades</span>
+    </button>
+  </nav>
+
+  <!-- Pages -->
+  <main class="pages">
+    <!-- TODAY -->
+    <section id="pg-today" class="page act">
+      <div class="pg-head"><h2>Your Day</h2></div>
+      <div id="today-next" class="next-card">
+        <span class="next-lbl">Next Up</span>
+        <div class="next-row"><span class="next-time" id="next-time">--:--</span><span class="next-name" id="next-name">Set up a schedule</span></div>
+      </div>
+      <div class="pg-head" style="margin-top:20px"><h3>Today's Timeline</h3></div>
+      <div id="timeline" class="tl"></div>
+      <div class="pg-head" style="margin-top:20px"><h3>Things to Avoid</h3><span class="ct" id="avoid-ct">0/8</span></div>
+      <div id="avoid-grid" class="avoid-g"></div>
+    </section>
+
+    <!-- SCHEDULE -->
+    <section id="pg-schedule" class="page">
+      <div class="pg-head"><h2>Full Schedule</h2><button class="btn-sm" onclick="openScheds()">Change</button></div>
+      <div id="sched-tl" class="tl"></div>
+      <div class="timer-sect">
+        <h3>Focus Timer</h3>
+        <div class="timer-card">
+          <div class="tmr-ring-w">
+            <svg viewBox="0 0 120 120" class="tmr-svg"><circle cx="60" cy="60" r="54" class="tmr-bg"/><circle cx="60" cy="60" r="54" class="tmr-fg" id="tmr-fg"/></svg>
+            <div class="tmr-ctr"><span class="tmr-t" id="tmr-t">25:00</span><span class="tmr-l" id="tmr-l">Ready</span></div>
+          </div>
+          <div class="tmr-modes">
+            <button class="tmr-m act" onclick="setTmr(25,this)">25m</button>
+            <button class="tmr-m" onclick="setTmr(45,this)">45m</button>
+            <button class="tmr-m" onclick="setTmr(90,this)">90m</button>
+          </div>
+          <div class="tmr-btns">
+            <button class="glow-btn" id="tmr-btn" onclick="toggleTmr()" style="width:auto;padding:12px 40px"><span>Start</span></button>
+            <button class="ghost-btn" onclick="resetTmr()">Reset</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HABITS -->
+    <section id="pg-habits" class="page">
+      <div class="pg-head"><h2>Daily Habits</h2><button class="icn" onclick="openAddHabit()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button></div>
+      <div id="habits-g" class="habits-g"></div>
+    </section>
+
+    <!-- JOURNAL -->
+    <section id="pg-journal" class="page">
+      <div class="pg-head"><h2>Journal</h2></div>
+      <div class="jc"><h4>Mood</h4><div class="emoji-r" id="mood-r">
+        <button onclick="setMood(1)" data-v="1">😫</button><button onclick="setMood(2)" data-v="2">😔</button>
+        <button onclick="setMood(3)" data-v="3">😐</button><button onclick="setMood(4)" data-v="4">🙂</button>
+        <button onclick="setMood(5)" data-v="5">😊</button>
+      </div></div>
+      <div class="jc"><h4>Energy</h4><div class="energy-r" id="energy-r">
+        <button onclick="setEnergy(1)" data-v="1">1</button><button onclick="setEnergy(2)" data-v="2">2</button>
+        <button onclick="setEnergy(3)" data-v="3">3</button><button onclick="setEnergy(4)" data-v="4">4</button>
+        <button onclick="setEnergy(5)" data-v="5">5</button>
+      </div></div>
+      <div class="jc"><h4>Notes</h4><textarea id="j-txt" rows="5" placeholder="Write your thoughts..."></textarea></div>
+      <button class="glow-btn" onclick="saveJournal()" style="margin-top:4px"><span>Save Entry</span></button>
+    </section>
+
+    <!-- TRADES -->
+    <section id="pg-trades" class="page">
+      <div class="pg-head"><h2>Trades</h2><button class="icn" onclick="openAddTrade()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button></div>
+      <div id="trades-l" class="trades-l"></div>
+    </section>
+  </main>
+</div>
+
+<!-- ===== MODAL ===== -->
+<div id="modal" class="modal-bg" onclick="closeModal()">
+  <div class="modal-sh" onclick="event.stopPropagation()">
+    <div class="modal-hn"></div>
+    <div class="modal-hd"><h3 id="modal-t">Title</h3><button class="modal-x" onclick="closeModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div id="modal-b" class="modal-b"></div>
+  </div>
+</div>
+
+<script src="/js/app.js"></script>
 </body>
 </html>

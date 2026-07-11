@@ -1,383 +1,321 @@
-/* ========== STATE ========== */
-const API='/api';
-let token=null,user=null,today=new Date().toISOString().split('T')[0],
-    data=null,timer=null,timerSec=25*60,timerRunning=false,totalTimerSec=25*60;
+const API='/api';let token=null,usr=null,day=new Date().toISOString().split('T')[0],data=null,tmr=null,tmrS=25*60,tmrTot=25*60,tmrR=false;
 
-/* ========== API ========== */
-async function api(ep,method='GET',body=null){
-    const h={'Content-Type':'application/json'};
-    if(token)h['Authorization']=`Bearer ${token}`;
-    const r=await fetch(`${API}${ep}`,{method,headers:h,body:body?JSON.stringify(body):null});
-    const txt=await r.text();let json;try{json=JSON.parse(txt)}catch{json={error:txt||'Error'}}
-    if(!r.ok){
-        if(r.status===401){token=null;user=null;localStorage.removeItem('token');localStorage.removeItem('user');location.reload()}
-        throw new Error(json.error||`Error ${r.status}`);
-    }
-    return json;
+// ===== API =====
+async function api(ep,m='GET',b=null){
+  const h={'Content-Type':'application/json'};if(token)h['Authorization']=`Bearer ${token}`;
+  const r=await fetch(`${API}${ep}`,{method:m,headers:h,body:b?JSON.stringify(b):null});
+  const t=await r.text();let j;try{j=JSON.parse(t)}catch{j={error:t||'Error'}}
+  if(!r.ok){if(r.status===401){token=null;localStorage.clear();location.reload()}throw new Error(j.error||`E${r.status}`)}
+  return j;
 }
 
-/* ========== TOAST ========== */
-function toast(msg,type='info'){
-    const c=document.getElementById('toast-container');
-    const t=document.createElement('div');t.className=`toast ${type}`;
-    t.innerHTML=`<span>${msg}</span>`;c.appendChild(t);
-    setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(40px)';setTimeout(()=>t.remove(),300)},3000);
+// ===== TOAST =====
+function toast(msg,type='i'){
+  const c=document.getElementById('toasts');const t=document.createElement('div');t.className=`t ${type}`;
+  t.innerHTML=`<span>${msg}</span>`;c.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(40px)';setTimeout(()=>t.remove(),300)},3500);
 }
 
-/* ========== AUTH TABS ========== */
-function switchAuthTab(tab){
-    document.querySelectorAll('.auth-tab').forEach((t,i)=>{
-        t.classList.toggle('active',(tab==='login'?i===0:i===1));
-    });
-    document.getElementById('login-view').classList.toggle('active',tab==='login');
-    document.getElementById('register-view').classList.toggle('active',tab==='register');
-    document.getElementById('auth-error').textContent='';
+// ===== AUTH =====
+function swAuth(v){document.querySelectorAll('.a-tab').forEach((t,i)=>t.classList.toggle('act',v==='in'?i===0:i===1));
+  document.getElementById('av-in').classList.toggle('act',v==='in');document.getElementById('av-up').classList.toggle('act',v==='up');document.getElementById('a-err').textContent='';}
+
+async function login(){
+  const e=document.getElementById('li-email').value.trim(),p=document.getElementById('li-pass').value,er=document.getElementById('a-err');er.textContent='';
+  if(!e||!p){er.textContent='Fill in all fields';return}
+  try{const d=await api('/auth/login','POST',{email:e,password:p});token=d.token;usr=d.user;localStorage.setItem('token',token);localStorage.setItem('user',JSON.stringify(usr));enterApp()}catch(x){er.textContent=x.message}
 }
 
-async function doLogin(){
-    const email=document.getElementById('login-email').value.trim();
-    const pass=document.getElementById('login-password').value;
-    const err=document.getElementById('auth-error');
-    err.textContent='';
-    if(!email||!pass){err.textContent='Fill in all fields';return}
-    try{
-        const d=await api('/auth/login','POST',{email,password:pass});
-        token=d.token;user=d.user;
-        localStorage.setItem('token',token);localStorage.setItem('user',JSON.stringify(user));
-        enterApp();
-    }catch(e){err.textContent=e.message}
+async function register(){
+  const u=document.getElementById('re-uname').value.trim(),e=document.getElementById('re-email').value.trim(),p=document.getElementById('re-pass').value,er=document.getElementById('a-err');er.textContent='';
+  if(!u||!e||!p){er.textContent='Fill in all fields';return}if(p.length<6){er.textContent='Password must be 6+';return}
+  try{const d=await api('/auth/register','POST',{username:u,email:e,password:p});token=d.token;usr=d.user;localStorage.setItem('token',token);localStorage.setItem('user',JSON.stringify(usr));enterApp()}catch(x){er.textContent=x.message}
 }
 
-async function doRegister(){
-    const u=document.getElementById('reg-username').value.trim();
-    const e=document.getElementById('reg-email').value.trim();
-    const p=document.getElementById('reg-password').value;
-    const err=document.getElementById('auth-error');
-    err.textContent='';
-    if(!u||!e||!p){err.textContent='Fill in all fields';return}
-    if(p.length<6){err.textContent='Password must be 6+ characters';return}
-    try{
-        const d=await api('/auth/register','POST',{username:u,email:e,password:p});
-        token=d.token;user=d.user;
-        localStorage.setItem('token',token);localStorage.setItem('user',JSON.stringify(user));
-        enterApp();
-    }catch(e){err.textContent=e.message}
-}
-
-function doLogout(){
-    token=null;user=null;localStorage.removeItem('token');localStorage.removeItem('user');
-    document.getElementById('app-screen').classList.remove('active');
-    document.getElementById('auth-screen').classList.add('active');
-}
+function logout(){token=null;usr=null;localStorage.clear();document.getElementById('app-view').classList.remove('active');document.getElementById('auth-view').classList.add('active');}
 
 async function enterApp(){
-    try{await api('/auth/me')}
-    catch{token=null;user=null;localStorage.removeItem('token');localStorage.removeItem('user');toast('Session expired','error');return}
-    document.getElementById('auth-screen').classList.remove('active');
-    document.getElementById('app-screen').classList.add('active');
-    document.getElementById('display-name').textContent=user.username||'User';
-    document.getElementById('avatar').textContent=(user.username||'U')[0].toUpperCase();
-    greet();loadAll();
+  try{await api('/auth/me')}catch{token=null;localStorage.clear();toast('Session expired','e');return}
+  document.getElementById('auth-view').classList.remove('active');document.getElementById('app-view').classList.add('active');
+  document.getElementById('uname').textContent=usr.username||'User';document.getElementById('av').textContent=(usr.username||'U')[0].toUpperCase();
+  const h=new Date().getHours();document.getElementById('greet').textContent=h<12?'Morning':h<17?'Afternoon':'Evening';
+  loadAll();
 }
 
-function greet(){
-    const h=new Date().getHours();
-    document.getElementById('greeting').textContent=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
-}
-
-/* ========== DATE ========== */
-function shiftDate(d){const dt=new Date(today);dt.setDate(dt.getDate()+d);today=dt.toISOString().split('T')[0];refreshDate();loadAll()}
+// ===== DATE =====
+function shiftDay(d){const dt=new Date(day);dt.setDate(dt.getDate()+d);day=dt.toISOString().split('T')[0];refreshDate();loadAll()}
 function refreshDate(){
-    const now=new Date().toISOString().split('T')[0];
-    document.getElementById('date-day').textContent=today===now?'Today':new Date(today+'T12:00:00').toLocaleDateString('en-US',{weekday:'short'});
-    document.getElementById('date-full').textContent=new Date(today+'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+  const t=new Date().toISOString().split('T')[0];
+  document.getElementById('dd-day').textContent=day===t?'Today':new Date(day+'T12:00').toLocaleDateString('en-US',{weekday:'short'});
+  document.getElementById('dd-full').textContent=new Date(day+'T12:00').toLocaleDateString('en-US',{month:'long',day:'numeric'});
 }
 
-/* ========== LOAD ALL ========== */
+// ===== QUOTES =====
+const QUOTES=[
+  'The secret of getting ahead is getting started. — Mark Twain',
+  'We are what we repeatedly do. Excellence is a habit. — Aristotle',
+  'The only way to do great work is to love what you do. — Jobs',
+  'Discipline is choosing between what you want now and what you want most. — Lincoln',
+  'Suffer the pain of discipline or suffer the pain of regret. — Jim Rohn',
+  'Your future is created by what you do today, not tomorrow. — Kiyosaki',
+  'It is not the mountain we conquer, but ourselves. — Hillary',
+  'The mind is everything. What you think you become. — Buddha',
+  'The best time to plant a tree was 20 years ago. The second best time is now.',
+  'Don\'t trade your soul for cheap dopamine. Stay strong.',
+  'Every urge you resist makes you stronger. Every win compounds.',
+  'Gold is tested by fire, men by adversity.'
+];
+
+// ===== LOAD =====
 async function loadAll(){
-    try{
-        data=await api(`/tracking/daily/${today}`);
-        await loadSchedule();renderHabits();renderAvoid();renderTrades();loadJournal();loadStats();
-    }catch(e){console.error(e)}
+  try{data=await api(`/tracking/daily/${day}`);await loadSched();loadToday();loadAvoid();loadHabits();loadJournal();loadTrades();loadStats()}catch(e){console.error(e)}
 }
 
-/* ========== SCHEDULE ========== */
-async function loadSchedule(){
-    try{
-        const sched=await api('/schedules/active');
-        const nameEl=document.getElementById('active-sched-name');
-        const list=document.getElementById('schedule-list');
-        if(!sched||!sched.items?.length){
-            nameEl.textContent='Set up your schedule';
-            list.innerHTML=`<div class="empty-state"><div class="empty-icon">📅</div><div class="empty-text"><strong>No schedule active</strong><br>Tap the banner above to choose a template</div></div>`;
-            return;
-        }
-        nameEl.textContent=sched.name;
-        const done={};data?.completedTasks?.forEach(t=>{done[t.task_id]=t.completed===1});
-        const now=new Date();const nowMin=now.getHours()*60+now.getMinutes();
-        let currentFound=false;
-        list.innerHTML=sched.items.map((item,i)=>{
-            const [h,m]=item.time.split(':').map(Number);const itemMin=h*60+m;
-            const isPast=itemMin<nowMin;
-            let isCurrent=false;
-            if(!currentFound&&itemMin>=nowMin){isCurrent=true;currentFound=true}
-            const key=`schedule_${item.time}`;const d=done[key];
-            return `<div class="sched-item ${isCurrent?'current':''} ${d?'done':''}">
-                <span class="sched-time">${fmtTime(item.time)}</span>
-                <div class="sched-info"><div class="sched-name ${d?'done':''}">${item.name}</div><div class="sched-desc">${item.description||''}</div></div>
-                <div class="sched-check ${d?'checked':''}" onclick="toggleTask('${key}','${esc(item.name)}',${!d})"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
-            </div>`;
-        }).join('');
-    }catch(e){console.error(e)}
+// ===== STATS & XP =====
+async function loadStats(){
+  try{
+    const s=await api('/tracking/stats');
+    document.getElementById('dash-streak').textContent=s.currentStreak;
+    const pct=Math.min(100,s.todayCompletion||0);
+    document.getElementById('dash-pct').textContent=pct+'%';
+    const circum=106.8;document.getElementById('dash-ring').style.strokeDashoffset=circum-(circum*pct/100);
+    
+    // Calculate XP from completed tasks + streak
+    let xp=0;
+    if(data?.completedTasks){xp+=data.completedTasks.filter(t=>t.completed).length*10}
+    xp+=s.currentStreak*5;
+    if(s.todayCompletion>=80)xp+=25; // Bonus for 80%+ completion
+    if(s.todayCompletion===100)xp+=50; // Perfect day bonus
+    
+    const lvl=Math.floor(xp/100)+1;
+    const lvlXp=xp%100;
+    document.getElementById('xp-lvl').textContent=`Lvl ${lvl}`;
+    document.getElementById('xp-pts').textContent=`${xp} XP`;
+    document.getElementById('xp-bar').style.width=Math.min(100,lvlXp)+'%';
+    
+    // Quote
+    const qIdx=new Date().getDate()%QUOTES.length;
+    document.getElementById('quote-txt').textContent=QUOTES[qIdx];
+  }catch{}
 }
 
-function fmtTime(t){const[h,m]=t.split(':').map(Number);return`${h%12||12}:${m.toString().padStart(2,'0')}`}
+// ===== SCHEDULE =====
+let curSched=null;
+async function loadSched(){
+  try{curSched=await api('/schedules/active');const n=document.getElementById('sched-name');
+    if(!curSched||!curSched.items?.length){n.textContent='No schedule set';return}
+    n.textContent=curSched.name;
+  }catch{}}
+
+function renderTimeline(containerId,showNext=true){
+  const list=document.getElementById(containerId);
+  if(!curSched||!curSched.items?.length){
+    list.innerHTML='<div class="empty"><div class="e-ic">📅</div>No schedule. Tap the banner to set one up.</div>';
+    return;
+  }
+  const done={};data?.completedTasks?.forEach(t=>{done[t.task_id]=t.completed===1});
+  const now=new Date();const nowMin=now.getHours()*60+now.getMinutes();
+  let nextFound=false,nTime='',nName='';
+  
+  list.innerHTML=curSched.items.map(item=>{
+    const[h,m]=item.time.split(':').map(Number);const iMin=h*60+m;
+    let cur=false;if(!nextFound&&iMin>=nowMin){cur=true;nextFound=true;nTime=item.time;nName=item.name}
+    const key=`schedule_${item.time}`;const d=done[key];
+    return `<div class="tl-item ${cur?'cur':''} ${d?'done':''}">
+      <span class="tl-time">${fmtT(item.time)}</span>
+      <div class="tl-info"><div class="tl-name ${d?'done':''}">${item.name}</div><div class="tl-desc">${item.description||''}</div></div>
+      <div class="tl-check ${d?'done':''}" onclick="toggleH('${key}','${esc(item.name)}',${!d})"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+    </div>`;
+  }).join('');
+  
+  if(showNext){
+    document.getElementById('next-time').textContent=nTime?fmtT(nTime):'✓';
+    document.getElementById('next-name').textContent=nName||'All done! 🎉';
+  }
+}
+
+function fmtT(t){const[h]=t.split(':').map(Number);return`${h%12||12}:${t.split(':')[1]} ${h>=12?'PM':'AM'}`}
 function esc(s){return s.replace(/'/g,"\\'")}
 
-async function toggleTask(key,name,completed){
-    try{await api('/tracking/complete-task','POST',{date:today,taskId:key,completed,notes:name});loadAll();toast(completed?'Completed!':'Uncompleted','success')}catch(e){toast(e.message,'error')}
+async function toggleH(key,name,completed){
+  try{await api('/tracking/complete-task','POST',{date:day,taskId:key,completed,notes:name});loadAll();toast(completed?'Done! ✓':'Undone','s')}catch(e){toast(e.message,'e')}
 }
 
-/* ========== HABITS ========== */
-function renderHabits(){
-    const grid=document.getElementById('habits-grid');if(!data)return;
-    const defs=[{id:'meditation',name:'Meditate',icon:'🧘'},{id:'exercise',name:'Exercise',icon:'💪'},{id:'cold_shower',name:'Cold Shower',icon:'🚿'},{id:'journal_h',name:'Journal',icon:'📝'},{id:'read',name:'Read',icon:'📖'},{id:'water',name:'Water 8x',icon:'💧'},{id:'nature',name:'Nature',icon:'🌳'},{id:'sleep',name:'Sleep 10PM',icon:'😴'}];
-    const all=[...defs,...data.customHabits];
-    const done={};data.completedTasks.forEach(t=>done[t.task_id]=t.completed===1);
-    grid.innerHTML=all.map(h=>`<div class="habit-card ${done[h.id]?'done':''}" onclick="toggleTask('${h.id}','${esc(h.name)}',${!done[h.id]})"><span class="habit-icon">${h.icon}</span><span class="habit-name">${h.name}</span></div>`).join('');
+// ===== TODAY PAGE =====
+function loadToday(){
+  renderTimeline('timeline',true);
+  const cnt=data?.avoidedHabits?.filter(h=>h.avoided).length||0;
+  document.getElementById('avoid-ct').textContent=`${cnt}/${data?.avoidedHabits?.length||8}`;
 }
 
-/* ========== TIMER ========== */
-function setTimerMode(m,el){
-    timerSec=m*60;totalTimerSec=m*60;updateTimerUI();
-    document.querySelectorAll('.timer-mode').forEach(b=>b.classList.remove('active'));
-    el.classList.add('active');
+// ===== AVOID =====
+function loadAvoid(){
+  const list=document.getElementById('avoid-grid');if(!data)return;
+  const cnt=data.avoidedHabits.filter(h=>h.avoided).length;
+  document.getElementById('avoid-ct').textContent=`${cnt}/${data.avoidedHabits.length}`;
+  list.innerHTML=data.avoidedHabits.map(h=>`<div class="avoid-it">
+    <div class="avoid-ic">🚫</div><div class="avoid-txt"><div class="avoid-n">${h.habit_name}</div>
+    <div class="avoid-u">${Array(5).fill(0).map((_,i)=>`<span class="u-dot ${i<h.urge_strength?'f':''}"></span>`).join('')}</div></div>
+    <div class="avoid-cb ${h.avoided?'done':''}" onclick="toggleAvoid('${esc(h.habit_name)}',${!h.avoided},${h.urge_strength})"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+  </div>`).join('');
 }
 
-function updateTimerUI(){
-    const m=Math.floor(timerSec/60),s=timerSec%60;
-    document.getElementById('timer-display').textContent=`${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
-    const pct=1-(timerSec/totalTimerSec);
-    document.getElementById('timer-fill').style.strokeDashoffset=339.292*(1-pct);
-    document.getElementById('timer-label').textContent=timerRunning?'Focusing...':'Focus';
+async function toggleAvoid(n,av,ur){
+  try{await api('/tracking/avoid-habit','POST',{date:day,habitName:n,avoided:av,urgeStrength:av?0:Math.min(5,ur+1)});loadAll();toast(av?'Resisted! 💪':'Noted','s')}catch(e){toast(e.message,'e')}
 }
 
-function toggleTimer(){
-    if(timerRunning){clearInterval(timer);timerRunning=false;document.getElementById('timer-btn').textContent='Resume'}
-    else{timer=setInterval(()=>{if(timerSec>0){timerSec--;updateTimerUI()}else{clearInterval(timer);timerRunning=false;document.getElementById('timer-btn').textContent='Start';toast('Focus session complete! 🎉','success');if(Notification.permission==='granted')new Notification('Focus complete!')}},1000);timerRunning=true;document.getElementById('timer-btn').textContent='Pause'}
+// ===== HABITS =====
+function loadHabits(){
+  const g=document.getElementById('habits-g');if(!data)return;
+  const defs=[{id:'med',name:'Meditate',ic:'🧘'},{id:'ex',name:'Exercise',ic:'💪'},{id:'cold',name:'Cold Shower',ic:'🚿'},{id:'journ',name:'Journal',ic:'📝'},{id:'read',name:'Read',ic:'📖'},{id:'h2o',name:'Water 8x',ic:'💧'},{id:'nat',name:'Nature',ic:'🌳'},{id:'slp',name:'Sleep 10PM',ic:'😴'}];
+  const all=[...defs,...data.customHabits];const done={};data.completedTasks.forEach(t=>done[t.task_id]=t.completed===1);
+  g.innerHTML=all.map(h=>`<div class="hab-c ${done[h.id]?'done':''}" onclick="toggleH('${h.id}','${esc(h.name)}',${!done[h.id]})"><span class="hab-ic">${h.ic||h.icon}</span><span class="hab-n">${h.name}</span></div>`).join('');
 }
 
-function resetTimer(){clearInterval(timer);timerRunning=false;timerSec=totalTimerSec;updateTimerUI();document.getElementById('timer-btn').textContent='Start'}
-
-/* ========== AVOID ========== */
-function renderAvoid(){
-    const list=document.getElementById('avoid-list');if(!data)return;
-    const avoided=data.avoidedHabits.filter(h=>h.avoided).length;
-    document.getElementById('avoid-counter').textContent=`${avoided}/${data.avoidedHabits.length}`;
-    list.innerHTML=data.avoidedHabits.map(h=>`<div class="avoid-item">
-        <div class="avoid-icon-box">🚫</div>
-        <div class="avoid-info"><div class="avoid-name">${h.habit_name}</div><div class="avoid-urge">${Array(5).fill(0).map((_,i)=>`<span class="urge-dot ${i<h.urge_strength?'filled':''}"></span>`).join('')} urge</div></div>
-        <div class="avoid-btn ${h.avoided?'checked':''}" onclick="toggleAvoid('${esc(h.habit_name)}',${!h.avoided},${h.urge_strength})"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
-    </div>`).join('');
-}
-
-async function toggleAvoid(name,avoided,urge){
-    try{await api('/tracking/avoid-habit','POST',{date:today,habitName:name,avoided,urgeStrength:avoided?0:Math.min(5,urge+1)});loadAll();toast(avoided?'Resisted! 💪':'Urge noted','success')}catch(e){toast(e.message,'error')}
-}
-
-/* ========== MOOD ========== */
-function setMood(v){
-    document.querySelectorAll('#mood-row button').forEach(b=>b.classList.toggle('selected',parseInt(b.dataset.val)===v));
-    api('/tracking/mood','POST',{date:today,mood:v}).then(()=>toast('Mood saved','success')).catch(()=>{});
-}
-function setEnergy(v){
-    document.querySelectorAll('#energy-row button').forEach(b=>b.classList.toggle('selected',parseInt(b.dataset.val)===v));
-    api('/tracking/mood','POST',{date:today,energy:v}).then(()=>toast('Energy saved','success')).catch(()=>{});
-}
+// ===== JOURNAL =====
 function loadJournal(){
-    if(!data?.dailyLog)return;
-    document.getElementById('journal-input').value=data.dailyLog.journal||'';
-    const m=data.dailyLog.mood,e=data.dailyLog.energy;
-    if(m)document.querySelector(`#mood-row button[data-val="${m}"]`)?.classList.add('selected');
-    if(e)document.querySelector(`#energy-row button[data-val="${e}"]`)?.classList.add('selected');
+  if(!data?.dailyLog)return;
+  document.getElementById('j-txt').value=data.dailyLog.journal||'';
+  const m=data.dailyLog.mood,e=data.dailyLog.energy;
+  if(m)document.querySelector(`#mood-r button[data-v="${m}"]`)?.classList.add('sel');
+  if(e)document.querySelector(`#energy-r button[data-v="${e}"]`)?.classList.add('sel');
 }
+
+function setMood(v){
+  document.querySelectorAll('#mood-r button').forEach(b=>b.classList.toggle('sel',parseInt(b.dataset.v)===v));
+  api('/tracking/mood','POST',{date:day,mood:v}).then(()=>toast('Mood saved','s')).catch(()=>{});}
+function setEnergy(v){
+  document.querySelectorAll('#energy-r button').forEach(b=>b.classList.toggle('sel',parseInt(b.dataset.v)===v));
+  api('/tracking/mood','POST',{date:day,energy:v}).then(()=>toast('Energy saved','s')).catch(()=>{});}
 async function saveJournal(){
-    try{await api('/tracking/journal','POST',{date:today,journal:document.getElementById('journal-input').value});toast('Journal saved','success')}catch(e){toast(e.message,'error')}
+  try{await api('/tracking/journal','POST',{date:day,journal:document.getElementById('j-txt').value});toast('Journal saved','s')}catch(e){toast(e.message,'e')}
 }
 
-/* ========== TRADES ========== */
-function renderTrades(){
-    const list=document.getElementById('trades-list');
-    if(!data?.trades?.length){list.innerHTML=`<div class="empty-state"><div class="empty-icon">📈</div><div class="empty-text">No trades logged today</div></div>`;return}
-    list.innerHTML=data.trades.map(t=>`<div class="trade-card">
-        <div class="trade-top"><span class="trade-pair">${t.pair}</span><span class="trade-badge ${t.direction}">${t.direction||'—'}</span><span class="trade-pnl ${(t.profit_loss||0)>=0?'pos':'neg'}">${(t.profit_loss||0)>=0?'+':''}${(t.profit_loss||0).toFixed(2)}</span></div>
-        <div class="trade-meta"><span>Entry: ${t.entry_price||'-'}</span><span>Exit: ${t.exit_price||'-'}</span><span>${t.emotion||''}</span></div>
-    </div>`).join('');
+// ===== TRADES =====
+function loadTrades(){
+  const l=document.getElementById('trades-l');
+  if(!data?.trades?.length){l.innerHTML='<div class="empty"><div class="e-ic">📈</div>No trades today</div>';return}
+  l.innerHTML=data.trades.map(t=>`<div class="trade-c"><div class="trade-top"><span class="trade-p">${t.pair}</span><span class="trade-d ${t.direction}">${t.direction||'—'}</span><span class="trade-pnl ${(t.profit_loss||0)>=0?'p':'n'}">${(t.profit_loss||0)>=0?'+':''}${(t.profit_loss||0).toFixed(2)}</span></div><div class="trade-m"><span>Entry: ${t.entry_price||'-'}</span><span>Exit: ${t.exit_price||'-'}</span><span>${t.emotion||''}</span></div></div>`).join('');
 }
 
-/* ========== STATS ========== */
-async function loadStats(){
-    try{const s=await api('/tracking/stats');
-        document.getElementById('s-streak').textContent=s.currentStreak;
-        document.getElementById('s-done').textContent=s.todayCompletion+'%';
-        const moods=['—','😫','😔','😐','🙂','😊'];document.getElementById('s-mood').textContent=moods[s.moodAverage]||'—';
-        document.getElementById('s-pnl').textContent='$'+(s.trading?.totalPnL||0).toFixed(0);
-    }catch{}
+// ===== NAV =====
+function goPage(p){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('act',n.dataset.page===p));
+  document.querySelectorAll('.page').forEach(n=>n.classList.toggle('act',n.id===`pg-${p}`));
+  if(p==='schedule')renderTimeline('sched-tl',false);
 }
 
-/* ========== MODALS ========== */
-function openModal(title,html){
-    document.getElementById('modal-title').textContent=title;
-    document.getElementById('modal-body').innerHTML=html;
-    document.getElementById('modal-backdrop').classList.add('active');
+// ===== TIMER =====
+function setTmr(m,el){tmrS=m*60;tmrTot=m*60;updTmr();document.querySelectorAll('.tmr-m').forEach(b=>b.classList.remove('act'));el.classList.add('act')}
+function updTmr(){
+  const m=Math.floor(tmrS/60),s=tmrS%60;
+  document.getElementById('tmr-t').textContent=`${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+  const pct=1-(tmrS/tmrTot);document.getElementById('tmr-fg').style.strokeDashoffset=339.292*(1-pct);
+  document.getElementById('tmr-l').textContent=tmrR?'Focusing...':tmrS===tmrTot?'Ready':'Paused';
 }
-function closeModal(){document.getElementById('modal-backdrop').classList.remove('active')}
+function toggleTmr(){
+  if(tmrR){clearInterval(tmr);tmrR=false;document.getElementById('tmr-btn').innerHTML='<span>Resume</span>'}
+  else{tmr=setInterval(()=>{if(tmrS>0){tmrS--;updTmr()}else{clearInterval(tmr);tmrR=false;document.getElementById('tmr-btn').innerHTML='<span>Start</span>';toast('Focus complete! 🎉','s');if(Notification.permission==='granted')new Notification('Focus complete!')}},1000);tmrR=true;document.getElementById('tmr-btn').innerHTML='<span>Pause</span>'}
+}
+function resetTmr(){clearInterval(tmr);tmrR=false;tmrS=tmrTot;updTmr();document.getElementById('tmr-btn').innerHTML='<span>Start</span>'}
 
-/* Schedule Manager */
-function openSchedules(){
-    openModal('Schedules','<div id="tpl-container"><p style="color:var(--text3);font-size:14px">Loading...</p></div>');
-    loadSchedules();
-}
-async function loadSchedules(){
-    try{
-        const[tpls,scheds]=await Promise.all([api('/schedules/templates'),api('/schedules')]);
-        const active=scheds.find(s=>s.is_active);
-        let h='<div style="margin-bottom:16px">';
-        tpls.forEach(t=>{
-            const isA=active?.template_key===t.key;
-            h+=`<div class="tpl-card ${isA?'active':''}">
-                <div class="tpl-top"><span class="tpl-icon">${t.icon}</span><span class="tpl-name">${t.name}</span></div>
-                <div class="tpl-desc">${t.description}</div>
-                <div class="tpl-meta"><span>${t.items.length} activities</span>${isA?'<span class="active-badge">● Active</span>':''}</div>
-                <div class="tpl-actions"><button class="btn-primary" style="font-size:13px;padding:10px 20px" onclick="useTpl('${t.key}')">${isA?'Active':'Use'}</button></div>
-            </div>`;
-        });
-        h+='</div>';
-        h+=`<div style="border-top:1px solid var(--border);padding-top:16px;margin-top:8px"><div class="panel-header"><h2 style="font-size:15px">Your Schedules</h2><button class="add-btn" onclick="openCreateSched()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button></div>`;
-        if(scheds.length){
-            scheds.forEach(s=>{
-                h+=`<div class="tpl-card ${s.is_active?'active':''}" style="margin-bottom:8px">
-                    <div class="tpl-top"><span class="tpl-icon">${s.is_active?'📅':'📋'}</span><span class="tpl-name">${s.name}</span></div>
-                    <div class="tpl-actions">${s.is_active?'<span style="color:var(--green);font-size:12px;font-weight:600">● Active</span>':`<button class="btn-ghost" style="font-size:12px;padding:6px 14px" onclick="activateSched('${s.id}')">Activate</button>`}<button class="btn-ghost" style="font-size:12px;padding:6px 14px;color:var(--red)" onclick="delSched('${s.id}','${esc(s.name)}')">Delete</button></div>
-                </div>`;
-            });
-        }else{h+='<p style="color:var(--text4);font-size:13px;text-align:center;padding:16px">No custom schedules</p>'}
-        h+='</div>';
-        document.getElementById('tpl-container').innerHTML=h;
-    }catch(e){document.getElementById('tpl-container').innerHTML='<p style="color:var(--red)">Error loading</p>'}
+// ===== MODALS =====
+function openModal(t,html){document.getElementById('modal-t').textContent=t;document.getElementById('modal-b').innerHTML=html;document.getElementById('modal').classList.add('act')}
+function closeModal(){document.getElementById('modal').classList.remove('act')}
+
+// SCHEDULE MANAGER
+function openScheds(){
+  openModal('Schedule','<div id="tpl-c"><p style="color:var(--tx3);font-size:14px">Loading...</p></div>');loadTpls();}
+async function loadTpls(){
+  try{
+    const[tpls,scheds]=await Promise.all([api('/schedules/templates'),api('/schedules')]);
+    const act=scheds.find(s=>s.is_active);
+    let h='<div style="margin-bottom:12px">';
+    tpls.forEach(t=>{const isA=act?.template_key===t.key;
+      h+=`<div class="tpl-c ${isA?'act':''}"><div class="tpl-top"><span class="tpl-ic">${t.icon}</span><span class="tpl-n">${t.name}</span></div><div class="tpl-d">${t.description}</div><div class="tpl-m"><span>${t.items.length} items</span>${isA?'<span class="act-bd">● Active</span>':''}</div><div class="tpl-acts"><button class="glow-btn" style="font-size:13px;padding:10px 20px;width:auto" onclick="useTpl(\'${t.key}\')">${isA?'Active':'Use'}</button></div></div>`;
+    });
+    h+='</div>';
+    h+=`<div style="border-top:1px solid var(--bd);padding-top:14px"><div class="pg-head"><h3 style="font-size:15px">Custom</h3><button class="icn" onclick="openCreateSched()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button></div>`;
+    if(scheds.length){
+      scheds.forEach(s=>{const isA=s.is_active;
+        h+=`<div class="tpl-c ${isA?'act':''}" style="margin-bottom:6px"><div class="tpl-top"><span class="tpl-ic">${isA?'📅':'📋'}</span><span class="tpl-n">${s.name}</span></div><div class="tpl-acts">${isA?'<span style="color:var(--gr);font-size:12px;font-weight:600">● Active</span>':`<button class="ghost-btn" style="font-size:12px;padding:6px 14px" onclick="actSched('${s.id}')">Activate</button>`}<button class="ghost-btn" style="font-size:12px;padding:6px 14px;color:var(--rd)" onclick="delSched('${s.id}','${esc(s.name)}')">×</button></div></div>`;
+      });
+    }else{h+='<p style="color:var(--tx4);font-size:13px;text-align:center;padding:12px">No custom schedules</p>'}
+    h+='</div>';
+    document.getElementById('tpl-c').innerHTML=h;
+  }catch{e=>document.getElementById('tpl-c').innerHTML='<p style="color:var(--rd)">Error</p>'}
 }
 
-async function useTpl(key){
-    try{await api('/schedules/from-template','POST',{templateKey:key});closeModal();loadAll();toast('Schedule activated!','success')}catch(e){toast(e.message,'error')}
-}
-async function activateSched(id){
-    try{await api(`/schedules/${id}/activate`,'PUT');closeModal();loadAll();toast('Activated!','success')}catch(e){toast(e.message,'error')}
-}
-async function delSched(id,name){
-    if(!confirm(`Delete "${name}"?`))return;
-    try{await api(`/schedules/${id}`,'DELETE');closeModal();loadSchedules();loadAll();toast('Deleted','success')}catch(e){toast(e.message,'error')}
-}
+async function useTpl(k){try{await api('/schedules/from-template','POST',{templateKey:k});closeModal();loadAll();toast('Schedule activated!','s')}catch(e){toast(e.message,'e')}}
+async function actSched(id){try{await api(`/schedules/${id}/activate`,'PUT');closeModal();loadAll();toast('Activated!','s')}catch(e){toast(e.message,'e')}}
+async function delSched(id,nm){if(!confirm(`Delete "${nm}"?`))return;try{await api(`/schedules/${id}`,'DELETE');closeModal();loadTpls();loadAll();toast('Deleted','s')}catch(e){toast(e.message,'e')}}
 
 function openCreateSched(){
-    openModal('Create Schedule',`
-        <label>Schedule Name</label><input type="text" id="cs-name" placeholder="My Schedule">
-        <label>Activities</label>
-        <div class="sched-editor" id="cs-editor">
-            <div class="sched-row"><input type="time" value="06:00"><input type="text" placeholder="Activity name"><button class="del-btn" onclick="this.parentElement.remove()">×</button></div>
-            <div class="sched-row"><input type="time" value="07:00"><input type="text" placeholder="Activity name"><button class="del-btn" onclick="this.parentElement.remove()">×</button></div>
-        </div>
-        <button class="btn-ghost" style="width:100%;margin:12px 0" onclick="addCSRow()">+ Add Activity</button>
-        <button class="btn-primary" style="width:100%" onclick="saveCS()">Save</button>
-    `);
+  openModal('Create Schedule',`
+    <label>Name</label><input type="text" id="cs-n" placeholder="My Schedule">
+    <label>Activities</label><div class="ed-r" id="cs-ed"><div class="ed-row"><input type="time" value="06:00"><input type="text" placeholder="Activity"><button class="rm-btn" onclick="this.parentElement.remove()">×</button></div><div class="ed-row"><input type="time" value="07:00"><input type="text" placeholder="Activity"><button class="rm-btn" onclick="this.parentElement.remove()">×</button></div></div>
+    <button class="ghost-btn" style="width:100%;margin:12px 0" onclick="addCS()">+ Add</button>
+    <button class="glow-btn" onclick="saveCS()"><span>Save</span></button>
+  `);
 }
-function addCSRow(){
-    const ed=document.getElementById('cs-editor');
-    const r=document.createElement('div');r.className='sched-row';
-    r.innerHTML='<input type="time" value="08:00"><input type="text" placeholder="Activity name"><button class="del-btn" onclick="this.parentElement.remove()">×</button>';
-    ed.appendChild(r);
-}
+function addCS(){const ed=document.getElementById('cs-ed');const r=document.createElement('div');r.className='ed-row';r.innerHTML='<input type="time" value="08:00"><input type="text" placeholder="Activity"><button class="rm-btn" onclick="this.parentElement.remove()">×</button>';ed.appendChild(r)}
 async function saveCS(){
-    const name=document.getElementById('cs-name').value.trim();
-    if(!name){toast('Enter a name','error');return}
-    const items=[];document.querySelectorAll('#cs-editor .sched-row').forEach(r=>{
-        const t=r.querySelector('input[type="time"]').value;const n=r.querySelector('input[type="text"]').value;
-        if(t&&n)items.push({time:t,name:n,description:'',category:'custom'});
-    });
-    if(!items.length){toast('Add at least one activity','error');return}
-    try{await api('/schedules','POST',{name,items});closeModal();loadAll();toast('Schedule created!','success')}catch(e){toast(e.message,'error')}
+  const n=document.getElementById('cs-n').value.trim();if(!n){toast('Enter a name','e');return}
+  const items=[];document.querySelectorAll('#cs-ed .ed-row').forEach(r=>{const t=r.querySelector('input[type="time"]').value,na=r.querySelector('input[type="text"]').value;if(t&&na)items.push({time:t,name:na,description:'',category:'custom'})});
+  if(!items.length){toast('Add at least one activity','e');return}
+  try{await api('/schedules','POST',{name:n,items});closeModal();loadAll();toast('Created!','s')}catch(e){toast(e.message,'e')}
 }
 
-/* Add Habit */
+// ADD HABIT
 function openAddHabit(){
-    openModal('Add Habit',`
-        <label>Name</label><input type="text" id="ah-name" placeholder="e.g., No sugar">
-        <label>Icon</label><input type="text" id="ah-icon" value="✓" maxlength="4">
-        <button class="btn-primary" style="width:100%" onclick="addHabit()">Add</button>
-    `);
+  openModal('Add Habit','<label>Name</label><input type="text" id="ah-n" placeholder="e.g., No sugar"><label>Icon</label><input type="text" id="ah-ic" value="✓" maxlength="4"><button class="glow-btn" onclick="addHabit()"><span>Add</span></button>');
 }
-async function addHabit(){
-    const name=document.getElementById('ah-name').value.trim();const icon=document.getElementById('ah-icon').value||'✓';
-    if(!name){toast('Enter name','error');return}
-    try{await api('/tracking/custom-habit','POST',{name,icon});closeModal();loadAll();toast('Habit added!','success')}catch(e){toast(e.message,'error')}
-}
+async function addHabit(){const n=document.getElementById('ah-n').value.trim(),i=document.getElementById('ah-ic').value||'✓';if(!n){toast('Enter name','e');return}try{await api('/tracking/custom-habit','POST',{name:n,icon:i});closeModal();loadAll();toast('Habit added!','s')}catch(e){toast(e.message,'e')}}
 
-/* Add Trade */
+// ADD TRADE
 function openAddTrade(){
-    openModal('Log Trade',`
-        <label>Pair</label><select id="at-pair"><option>XAUUSD</option><option>EURUSD</option><option>GBPUSD</option><option>USDJPY</option><option>BTCUSD</option><option>ETHUSD</option><option>OTHER</option></select>
-        <label>Direction</label><select id="at-dir"><option value="buy">Buy (Long)</option><option value="sell">Sell (Short)</option></select>
-        <label>Entry Price</label><input type="number" id="at-entry" step="any" placeholder="0.00">
-        <label>Exit Price</label><input type="number" id="at-exit" step="any" placeholder="0.00">
-        <label>Profit/Loss ($)</label><input type="number" id="at-pnl" step="any" placeholder="0.00">
-        <label>Emotion</label><select id="at-emo"><option value="">Select...</option><option>Confident</option><option>Calm</option><option>FOMO</option><option>Fearful</option><option>Greedy</option><option>Revenge</option><option>Neutral</option></select>
-        <label>Notes</label><textarea id="at-notes" rows="2" placeholder="What happened..."></textarea>
-        <button class="btn-primary" style="width:100%" onclick="saveTrade()">Save</button>
-    `);
+  openModal('Log Trade',`
+    <label>Pair</label><select id="at-p"><option>XAUUSD</option><option>EURUSD</option><option>GBPUSD</option><option>USDJPY</option><option>BTCUSD</option><option>ETHUSD</option><option>OTHER</option></select>
+    <label>Direction</label><select id="at-d"><option value="buy">Buy (Long)</option><option value="sell">Sell (Short)</option></select>
+    <label>Entry</label><input type="number" id="at-en" step="any" placeholder="0.00">
+    <label>Exit</label><input type="number" id="at-ex" step="any" placeholder="0.00">
+    <label>P/L ($)</label><input type="number" id="at-pnl" step="any" placeholder="0.00">
+    <label>Emotion</label><select id="at-em"><option value="">Select...</option><option>Confident</option><option>Calm</option><option>FOMO</option><option>Fearful</option><option>Greedy</option><option>Revenge</option><option>Neutral</option></select>
+    <label>Notes</label><textarea id="at-nt" rows="2" placeholder="What happened..."></textarea>
+    <button class="glow-btn" onclick="saveTrade()"><span>Save</span></button>
+  `);
 }
 async function saveTrade(){
-    const t={date:today,pair:document.getElementById('at-pair').value,direction:document.getElementById('at-dir').value,
-        entryPrice:parseFloat(document.getElementById('at-entry').value)||null,exitPrice:parseFloat(document.getElementById('at-exit').value)||null,
-        profitLoss:parseFloat(document.getElementById('at-pnl').value)||null,emotion:document.getElementById('at-emo').value,notes:document.getElementById('at-notes').value};
-    try{await api('/tracking/trading','POST',t);closeModal();loadAll();toast('Trade logged!','success')}catch(e){toast(e.message,'error')}
+  const t={date:day,pair:document.getElementById('at-p').value,direction:document.getElementById('at-d').value,
+    entryPrice:parseFloat(document.getElementById('at-en').value)||null,exitPrice:parseFloat(document.getElementById('at-ex').value)||null,
+    profitLoss:parseFloat(document.getElementById('at-pnl').value)||null,emotion:document.getElementById('at-em').value,notes:document.getElementById('at-nt').value};
+  try{await api('/tracking/trading','POST',t);closeModal();loadAll();toast('Trade logged!','s')}catch(e){toast(e.message,'e')}
 }
 
-/* Stats */
-function openStats(){
-    api('/tracking/stats').then(s=>{
-        openModal('Your Stats',`
-            <div style="text-align:center;padding:20px 0">
-                <div style="font-size:56px;margin-bottom:8px">🔥</div>
-                <div style="font-size:48px;font-weight:900;background:linear-gradient(135deg,var(--yellow),var(--red));-webkit-background-clip:text;-webkit-text-fill-color:transparent">${s.currentStreak}</div>
-                <div style="color:var(--text2);font-size:14px;font-weight:500">Day Streak</div>
-            </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-                <div style="text-align:center;padding:18px;background:var(--bg);border-radius:var(--r)"><div style="font-size:28px;font-weight:800">${s.totalDays}</div><div style="font-size:11px;color:var(--text3)">Total Days</div></div>
-                <div style="text-align:center;padding:18px;background:var(--bg);border-radius:var(--r)"><div style="font-size:28px;font-weight:800;color:var(--accent)">${s.todayCompletion}%</div><div style="font-size:11px;color:var(--text3)">Today</div></div>
-                <div style="text-align:center;padding:18px;background:var(--bg);border-radius:var(--r)"><div style="font-size:28px;font-weight:800">${s.trading?.totalTrades||0}</div><div style="font-size:11px;color:var(--text3)">Trades</div></div>
-                <div style="text-align:center;padding:18px;background:var(--bg);border-radius:var(--r)"><div style="font-size:28px;font-weight:800;color:${(s.trading?.totalPnL||0)>=0?'var(--green)':'var(--red)'}">$${(s.trading?.totalPnL||0).toFixed(0)}</div><div style="font-size:11px;color:var(--text3)">P&L</div></div>
-            </div>
-        `);
-    });
+// STATS MODAL
+function showStats(){
+  api('/tracking/stats').then(s=>{
+    openModal('Stats',`
+      <div style="text-align:center;padding:24px 0">
+        <div style="font-size:56px;margin-bottom:8px">🔥</div>
+        <div style="font-size:44px;font-weight:900;background:linear-gradient(135deg,var(--yw),var(--rd));-webkit-background-clip:text;-webkit-text-fill-color:transparent">${s.currentStreak}</div>
+        <div style="color:var(--tx2);font-size:14px">Day Streak</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div style="text-align:center;padding:16px;background:var(--bg);border-radius:var(--rs)"><div style="font-size:24px;font-weight:800">${s.totalDays}</div><div style="font-size:10px;color:var(--tx3)">Total Days</div></div>
+        <div style="text-align:center;padding:16px;background:var(--bg);border-radius:var(--rs)"><div style="font-size:24px;font-weight:800;color:var(--ac)">${s.todayCompletion}%</div><div style="font-size:10px;color:var(--tx3)">Today</div></div>
+        <div style="text-align:center;padding:16px;background:var(--bg);border-radius:var(--rs)"><div style="font-size:24px;font-weight:800">${s.trading?.totalTrades||0}</div><div style="font-size:10px;color:var(--tx3)">Trades</div></div>
+        <div style="text-align:center;padding:16px;background:var(--bg);border-radius:var(--rs)"><div style="font-size:24px;font-weight:800;color:${(s.trading?.totalPnL||0)>=0?'var(--gr)':'var(--rd)'}">$${(s.trading?.totalPnL||0).toFixed(0)}</div><div style="font-size:10px;color:var(--tx3)">P&L</div></div>
+      </div>
+    `);
+  });
 }
 
-/* ========== TABS ========== */
-function switchTab(tab){
-    document.querySelectorAll('.tab-item').forEach(t=>t.classList.toggle('active',t.dataset.tab===tab));
-    document.querySelectorAll('.tab-panel').forEach(p=>p.classList.toggle('active',p.id===`tab-${tab}`));
-}
-
-/* ========== INIT ========== */
+// ===== INIT =====
 document.addEventListener('DOMContentLoaded',()=>{
-    const p=new URLSearchParams(location.search);
-    const ot=p.get('token'),ou=p.get('user');
-    if(ot&&ou){
-        token=ot;try{user=JSON.parse(decodeURIComponent(ou))}catch{user={username:'User'}}
-        localStorage.setItem('token',token);localStorage.setItem('user',JSON.stringify(user));
-        history.replaceState({},'',/);enterApp();
-    }else{
-        const st=localStorage.getItem('token'),su=localStorage.getItem('user');
-        if(st&&su){token=st;try{user=JSON.parse(su)}catch{user={username:'User'}};enterApp()}
-    }
-    if('Notification' in window&&Notification.permission==='default')Notification.requestPermission();
-    refreshDate();updateTimerUI();
+  const p=new URLSearchParams(location.search),ot=p.get('token'),ou=p.get('user');
+  if(ot&&ou){token=ot;try{usr=JSON.parse(decodeURIComponent(ou))}catch{}localStorage.setItem('token',token);localStorage.setItem('user',JSON.stringify(usr));history.replaceState({},'','/');enterApp()}
+  else{const st=localStorage.getItem('token'),su=localStorage.getItem('user');if(st&&su){token=st;try{usr=JSON.parse(su)}catch{}enterApp()}}
+  if('Notification' in window&&Notification.permission==='default')Notification.requestPermission();
+  refreshDate();updTmr();
 });
