@@ -34,29 +34,26 @@
       <p>Rewire your brain. Reclaim your life.</p>
     </div>
     <div class="auth-card">
-      <div class="a-tabs">
-        <button class="a-tab act" onclick="swAuth('in')">Sign In</button>
-        <button class="a-tab" onclick="swAuth('up')">Sign Up</button>
-        <div class="a-ind"></div>
-      </div>
       <div id="av-in" class="av act">
         <div class="fg"><input type="email" id="li-email" autocomplete="email" placeholder=" "><label>Email</label></div>
         <div class="fg"><input type="password" id="li-pass" autocomplete="current-password" placeholder=" "><label>Password</label></div>
-        <div id="a-err-in" class="a-err"></div>
+        <div id="a-err" class="a-err"></div>
       </div>
       <div id="av-up" class="av">
         <div class="fg"><input type="text" id="re-uname" autocomplete="username" placeholder=" "><label>Username</label></div>
         <div class="fg"><input type="email" id="re-email" autocomplete="email" placeholder=" "><label>Email</label></div>
         <div class="fg"><input type="password" id="re-pass" autocomplete="new-password" placeholder=" "><label>Password (6+)</label></div>
-        <div id="a-err-up" class="a-err"></div>
+        <div id="a-err" class="a-err"></div>
+      </div>
+      <button class="auth-btn" id="auth-btn" onclick="login()">
+        <span>Sign In</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+      <div class="auth-switch">
+        <span id="auth-switch-text">Don't have an account?</span>
+        <button id="auth-switch-btn" onclick="swAuth()">Sign Up</button>
       </div>
     </div>
-  </div>
-  <div class="auth-bottom">
-    <button class="auth-btn" id="auth-btn" onclick="login()">
-      <span>Sign In</span>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-    </button>
   </div>
 </div>
 

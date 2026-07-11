@@ -96,34 +96,32 @@ function beep() {
 
 let authMode = 'in';
 
-function getErr() {
-  return authMode === 'in' ? $('a-err-in') || $('av-in').querySelector('.a-err') : $('a-err-up') || $('av-up').querySelector('.a-err');
-}
+function swAuth() {
+  authMode = authMode === 'in' ? 'up' : 'in';
+  $('av-in').classList.toggle('act', authMode === 'in');
+  $('av-up').classList.toggle('act', authMode === 'up');
+  $('a-err').textContent = '';
 
-function swAuth(v) {
-  authMode = v;
-  qa('.a-tab').forEach((t, i) => t.classList.toggle('act', v === 'in' ? i === 0 : i === 1));
-  $('av-in').classList.toggle('act', v === 'in');
-  $('av-up').classList.toggle('act', v === 'up');
-
-  // Update bottom button
   const btn = $('auth-btn');
-  if (v === 'in') {
+  const switchBtn = $('auth-switch-btn');
+  const switchText = $('auth-switch-text');
+  if (authMode === 'in') {
     btn.innerHTML = '<span>Sign In</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
     btn.onclick = login;
+    switchText.textContent = "Don't have an account?";
+    switchBtn.textContent = 'Sign Up';
   } else {
     btn.innerHTML = '<span>Create Account</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
     btn.onclick = register;
+    switchText.textContent = 'Already have an account?';
+    switchBtn.textContent = 'Sign In';
   }
-
-  const er = getErr();
-  if (er) er.textContent = '';
 }
 
 async function login() {
-  const e = $('li-email').value.trim(), p = $('li-pass').value, er = getErr();
-  if (er) er.textContent = '';
-  if (!e || !p) { if (er) er.textContent = 'Fill in all fields'; return }
+  const e = $('li-email').value.trim(), p = $('li-pass').value, er = $('a-err');
+  er.textContent = '';
+  if (!e || !p) { er.textContent = 'Fill in all fields'; return }
   $('auth-btn').disabled = true;
   $('auth-btn').innerHTML = '<span class="auth-loading"></span>';
   try {
@@ -133,17 +131,17 @@ async function login() {
     localStorage.setItem('user', JSON.stringify(usr));
     enterApp();
   } catch (x) {
-    if (er) er.textContent = x.message;
+    er.textContent = x.message;
     $('auth-btn').disabled = false;
     $('auth-btn').innerHTML = '<span>Sign In</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
   }
 }
 
 async function register() {
-  const u = $('re-uname').value.trim(), e = $('re-email').value.trim(), p = $('re-pass').value, er = getErr();
-  if (er) er.textContent = '';
-  if (!u || !e || !p) { if (er) er.textContent = 'Fill in all fields'; return }
-  if (p.length < 6) { if (er) er.textContent = 'Password must be 6+'; return }
+  const u = $('re-uname').value.trim(), e = $('re-email').value.trim(), p = $('re-pass').value, er = $('a-err');
+  er.textContent = '';
+  if (!u || !e || !p) { er.textContent = 'Fill in all fields'; return }
+  if (p.length < 6) { er.textContent = 'Password must be 6+'; return }
   $('auth-btn').disabled = true;
   $('auth-btn').innerHTML = '<span class="auth-loading"></span>';
   try {
@@ -153,7 +151,7 @@ async function register() {
     localStorage.setItem('user', JSON.stringify(usr));
     enterApp();
   } catch (x) {
-    if (er) er.textContent = x.message;
+    er.textContent = x.message;
     $('auth-btn').disabled = false;
     $('auth-btn').innerHTML = '<span>Create Account</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
   }
