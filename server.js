@@ -31,13 +31,16 @@ const limiter = rateLimit({
 });
 app.use('/api/', limiter);
 
-const authLimiter = rateLimit({
+const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 10,
-  message: { error: 'Too many attempts' }
+  message: { error: 'Too many login attempts' }
 });
-app.use('/api/auth/login', authLimiter);
-app.use('/api/auth/register', authLimiter);
+const registerLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 5,
+  message: { error: 'Too many registration attempts' }
+});
 
 // CORS
 app.use(cors({ origin: process.env.CLIENT_URL || '*', credentials: true }));
@@ -98,6 +101,10 @@ if (googleConfigured) {
 }
 
 app.use(passport.initialize());
+
+// Rate limit auth endpoints separately
+app.use('/api/auth/login', loginLimiter);
+app.use('/api/auth/register', registerLimiter);
 
 // API Routes
 app.use('/api/auth', require('./server/routes/auth'));
