@@ -40,18 +40,23 @@
         <div class="a-ind"></div>
       </div>
       <div id="av-in" class="av act">
-        <div class="fg"><input type="email" id="li-email" autocomplete="email"><label>Email</label></div>
-        <div class="fg"><input type="password" id="li-pass" autocomplete="current-password"><label>Password</label></div>
-        <button class="glow-btn" onclick="login()"><span>Sign In</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+        <div class="fg"><input type="email" id="li-email" autocomplete="email" placeholder=" "><label>Email</label></div>
+        <div class="fg"><input type="password" id="li-pass" autocomplete="current-password" placeholder=" "><label>Password</label></div>
+        <div id="a-err-in" class="a-err"></div>
       </div>
       <div id="av-up" class="av">
-        <div class="fg"><input type="text" id="re-uname" autocomplete="username"><label>Username</label></div>
-        <div class="fg"><input type="email" id="re-email" autocomplete="email"><label>Email</label></div>
-        <div class="fg"><input type="password" id="re-pass" autocomplete="new-password"><label>Password (6+)</label></div>
-        <button class="glow-btn" onclick="register()"><span>Create Account</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+        <div class="fg"><input type="text" id="re-uname" autocomplete="username" placeholder=" "><label>Username</label></div>
+        <div class="fg"><input type="email" id="re-email" autocomplete="email" placeholder=" "><label>Email</label></div>
+        <div class="fg"><input type="password" id="re-pass" autocomplete="new-password" placeholder=" "><label>Password (6+)</label></div>
+        <div id="a-err-up" class="a-err"></div>
       </div>
-      <div id="a-err" class="a-err"></div>
     </div>
+  </div>
+  <div class="auth-bottom">
+    <button class="auth-btn" id="auth-btn" onclick="login()">
+      <span>Sign In</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </button>
   </div>
 </div>
 
