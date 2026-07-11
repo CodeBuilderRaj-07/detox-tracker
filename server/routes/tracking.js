@@ -208,6 +208,21 @@ router.get('/stats', auth, (req, res) => {
         FROM avoided_habits WHERE user_id = ?
     `).get(userId);
 
+    // Build heatmap data for the last 84 days
+    const heatmap = {};
+    const allDays = db.prepare(`
+        SELECT date, 
+               COUNT(*) as total, 
+               SUM(CASE WHEN completed = 1 THEN 1 ELSE 0 END) as done
+        FROM completed_tasks WHERE user_id = ? AND date >= date('now', '-84 days')
+        GROUP BY date
+    `).all(userId);
+    allDays.forEach(row => {
+        if (row.total > 0) {
+            heatmap[row.date] = Math.round((row.done / row.total) * 100);
+        }
+    });
+
     res.json({
         totalDays,
         currentStreak: streak,
@@ -215,7 +230,8 @@ router.get('/stats', auth, (req, res) => {
         moodAverage: Math.round(moodAvg * 10) / 10,
         energyAverage: Math.round(energyAvg * 10) / 10,
         trading: tradingStats,
-        avoidance: avoidStats
+        avoidance: avoidStats,
+        heatmap
     });
 });
 

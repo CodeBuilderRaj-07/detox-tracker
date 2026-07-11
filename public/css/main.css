@@ -279,6 +279,15 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 /* PULL TO REFRESH HINT */
 .pull-hint{font-size:11px;color:var(--tx4);text-align:center;padding:4px}
 
+/* CONFETTI */
+@keyframes confettiFall{0%{opacity:1;transform:translateY(0) rotate(0deg)}100%{opacity:0;transform:translateY(100vh) rotate(720deg)}}
+
+/* SWIPE TO DELETE ON TRADES */
+.trade-c{position:relative;overflow:hidden;touch-action:pan-y}
+.trade-swipe-del{position:absolute;top:0;right:-80px;height:100%;width:80px;background:var(--rd);color:white;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;border-radius:0 var(--r) var(--r) 0;transition:right .2s}
+.trade-c.swiping .trade-swipe-del{right:0}
+.trade-c.swiping .trade-top,.trade-c.swiping .trade-m{pointer-events:none}
+
 @media(min-width:640px){
   .modal-sh{border-radius:var(--rl);margin-bottom:20px}
   .modal-bg{align-items:center}

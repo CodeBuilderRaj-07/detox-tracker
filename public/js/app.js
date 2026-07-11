@@ -1,7 +1,7 @@
 const API = '/api';
 let token = null, usr = null, day = new Date().toISOString().split('T')[0], data = null,
   tmr = null, tmrS = 25 * 60, tmrTot = 25 * 60, tmrR = false, curSched = null,
-  loading = false;
+  loading = false, prevPct = -1, journalTimer = null;
 
 const $ = id => document.getElementById(id);
 const q = (s, p) => (p || document).querySelector(s);
@@ -36,6 +36,62 @@ function toast(msg, type = 'i') {
     t.style.transform = 'translateX(40px)';
     setTimeout(() => t.remove(), 300);
   }, 3500);
+}
+
+// ===== CONFETTI CELEBRATION =====
+function confetti() {
+  const colors = ['#7c3aed', '#ec4899', '#10b981', '#f59e0b', '#3b82f6', '#ef4444', '#a78bfa'];
+  const count = 80;
+  const container = document.body;
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement('div');
+    el.style.cssText = `
+      position:fixed;width:${6 + Math.random() * 6}px;height:${6 + Math.random() * 6}px;
+      background:${colors[Math.floor(Math.random() * colors.length)]};
+      left:${Math.random() * 100}vw;top:-10px;border-radius:${Math.random() > 0.5 ? '50%' : '2px'};
+      z-index:9999;pointer-events:none;
+      animation:confettiFall ${2 + Math.random() * 2}s ease-out forwards;
+      animation-delay:${Math.random() * 0.5}s;
+      transform:rotate(${Math.random() * 360}deg);
+    `;
+    container.appendChild(el);
+    setTimeout(() => el.remove(), 4000);
+  }
+
+  // Vibrate on mobile
+  try { if (navigator.vibrate) navigator.vibrate(50) } catch { }
+}
+
+// ===== TIMER SOUND =====
+let audioCtx = null;
+function beep() {
+  try {
+    if (!audioCtx) audioCtx = new(window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.frequency.value = 800;
+    osc.type = 'sine';
+    gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+    osc.start(audioCtx.currentTime);
+    osc.stop(audioCtx.currentTime + 0.3);
+
+    // Second beep
+    const osc2 = audioCtx.createOscillator();
+    const gain2 = audioCtx.createGain();
+    osc2.connect(gain2);
+    gain2.connect(audioCtx.destination);
+    osc2.frequency.value = 1000;
+    osc2.type = 'sine';
+    gain2.gain.setValueAtTime(0.3, audioCtx.currentTime + 0.3);
+    gain2.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.6);
+    osc2.start(audioCtx.currentTime + 0.3);
+    osc2.stop(audioCtx.currentTime + 0.6);
+
+    try { if (navigator.vibrate) navigator.vibrate([100, 100, 200]) } catch { }
+  } catch { }
 }
 
 function swAuth(v) {
@@ -86,6 +142,16 @@ async function enterApp() {
   $('av').textContent = (usr.username || 'U')[0].toUpperCase();
   const h = new Date().getHours();
   $('greet').textContent = h < 12 ? 'Morning' : h < 17 ? 'Afternoon' : 'Evening';
+
+  // Onboarding check
+  const seen = localStorage.getItem('onboarded');
+  if (!seen) {
+    setTimeout(() => {
+      toast('Tap the schedule banner to set up your day!', 'i');
+      localStorage.setItem('onboarded', '1');
+    }, 1500);
+  }
+
   loadAll();
 }
 
@@ -182,6 +248,13 @@ async function loadStats() {
 
     const qIdx = new Date().getDate() % QUOTES.length;
     $('quote-txt').textContent = QUOTES[qIdx];
+
+    // Confetti on 100% day
+    if (pct === 100 && prevPct !== 100 && day === new Date().toISOString().split('T')[0]) {
+      setTimeout(confetti, 300);
+      toast('Perfect day!', 's');
+    }
+    prevPct = pct;
   } catch { }
 }
 
@@ -316,6 +389,21 @@ function setEnergy(v) {
   api('/tracking/mood', 'POST', { date: day, energy: v }).then(() => toast('Energy saved', 's')).catch(() => { });
 }
 
+function debounce(fn, ms) {
+  let timer;
+  return (...args) => { clearTimeout(timer); timer = setTimeout(() => fn(...args), ms) };
+}
+
+const autoSaveJournal = debounce(async () => {
+  try {
+    await api('/tracking/journal', 'POST', { date: day, journal: $('j-txt').value });
+  } catch { }
+}, 1500);
+
+function setupJournalAutoSave() {
+  $('j-txt').addEventListener('input', autoSaveJournal);
+}
+
 async function saveJournal() {
   try {
     await api('/tracking/journal', 'POST', { date: day, journal: $('j-txt').value });
@@ -323,6 +411,7 @@ async function saveJournal() {
   } catch (e) { toast(e.message, 'e') }
 }
 
+// ===== TRADES =====
 function loadTrades() {
   const l = $('trades-l');
   if (!data || !data.trades || !data.trades.length) {
@@ -330,8 +419,8 @@ function loadTrades() {
     return;
   }
   const totalPnl = data.trades.reduce((s, t) => s + (t.profit_loss || 0), 0);
-  l.innerHTML = data.trades.map(t =>
-    `<div class="trade-c">
+  l.innerHTML = data.trades.map((t, i) =>
+    `<div class="trade-c" data-idx="${i}" data-trade-id="${t.id || ''}">
       <div class="trade-top">
         <span class="trade-p">${t.pair}</span>
         <span class="trade-d ${t.direction}">${t.direction || '—'}</span>
@@ -342,8 +431,85 @@ function loadTrades() {
         <span>Exit: ${t.exit_price || '-'}</span>
         <span>${t.emotion || ''}</span>
       </div>
+      <div class="trade-swipe-del">Delete</div>
     </div>`
   ).join('');
+
+  // Swipe-to-delete on trades
+  qa('.trade-c').forEach(el => {
+    let startX = 0, currentX = 0, dragging = false;
+    el.addEventListener('touchstart', e => {
+      startX = e.touches[0].clientX;
+      dragging = true;
+    }, { passive: true });
+    el.addEventListener('touchmove', e => {
+      if (!dragging) return;
+      currentX = e.touches[0].clientX;
+      const diff = startX - currentX;
+      if (diff > 0) el.style.transform = `translateX(${-Math.min(diff, 80)}px)`;
+    }, { passive: true });
+    el.addEventListener('touchend', () => {
+      dragging = false;
+      const diff = startX - currentX;
+      if (diff > 60) {
+        el.style.transform = 'translateX(-80px)';
+        el.classList.add('swiping');
+      } else {
+        el.style.transform = '';
+        el.classList.remove('swiping');
+      }
+    }, { passive: true });
+    el.addEventListener('click', e => {
+      if (el.classList.contains('swiping')) {
+        e.stopPropagation();
+        el.classList.remove('swiping');
+        el.style.transform = '';
+      }
+    });
+    // Delete swipe handler
+    const delBtn = el.querySelector('.trade-swipe-del');
+    if (delBtn) {
+      delBtn.addEventListener('click', async e => {
+        e.stopPropagation();
+        const id = el.dataset.tradeId;
+        if (!id || !confirm('Delete this trade?')) return;
+        try {
+          await api(`/tracking/trading/${id}`, 'DELETE');
+          el.style.transform = 'translateX(100%)';
+          el.style.opacity = '0';
+          setTimeout(() => loadAll(), 300);
+          toast('Trade deleted', 's');
+        } catch (e) { toast(e.message, 'e') }
+      });
+    }
+  });
+}
+
+// ===== SWIPE NAVIGATION =====
+let touchStartX = 0, touchStartY = 0;
+const PAGES = ['today', 'schedule', 'habits', 'journal', 'trades'];
+
+function setupSwipeNav() {
+  const pages = $('pages');
+  pages.addEventListener('touchstart', e => {
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+  }, { passive: true });
+
+  pages.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    if (Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx) * 1.5) return;
+
+    const cur = qa('.nav-item.act');
+    if (!cur.length) return;
+    const curPage = cur[0].dataset.page;
+    const idx = PAGES.indexOf(curPage);
+    if (idx === -1) return;
+
+    if (dx < 0 && idx < PAGES.length - 1) goPage(PAGES[idx + 1]);
+    if (dx > 0 && idx > 0) goPage(PAGES[idx - 1]);
+  }, { passive: true });
 }
 
 function goPage(p) {
@@ -376,8 +542,12 @@ function toggleTmr() {
       if (tmrS > 0) { tmrS--; updTmr() } else {
         clearInterval(tmr); tmrR = false;
         $('tmr-btn').innerHTML = '<span>Start</span>';
+        beep();
         toast('Focus complete!', 's');
-        try { if (Notification.permission === 'granted') new Notification('Focus complete!') } catch { }
+        try {
+          if (Notification.permission === 'granted') new Notification('Focus complete!');
+        } catch { }
+        try { if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 400]) } catch { }
       }
     }, 1000);
     tmrR = true;
@@ -540,20 +710,69 @@ async function saveTrade() {
   } catch (e) { toast(e.message, 'e') }
 }
 
+// ===== STREAK HEATMAP =====
+function renderHeatmap(s) {
+  const today = new Date();
+  const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  let html = '<div style="font-size:11px;color:var(--tx3);margin-bottom:8px">Daily completion (last 12 weeks)</div>';
+  html += '<div style="display:flex;gap:3px;flex-wrap:wrap;justify-content:center">';
+
+  // Generate ~84 days of placeholder heatmap data from streak data
+  const days = [];
+  for (let i = 83; i >= 0; i--) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    const isToday = i === 0;
+    const dayStr = d.toISOString().split('T')[0];
+    days.push({ date: dayStr, day: d.getDay(), label: d.getDate() === 1 ? MONTHS[d.getMonth()] : '', isToday });
+  }
+
+  days.forEach(d => {
+    // Color based on whether this date is "active" in the streak
+    const isActive = s.heatmap && s.heatmap[d.date];
+    let color = 'var(--s4)';
+    if (d.isToday && data && data.completedTasks && data.completedTasks.filter(t => t.completed).length > 0) color = 'var(--gr)';
+    else if (isActive) {
+      const val = Math.min(s.heatmap[d.date], 100);
+      if (val >= 80) color = 'var(--gr)';
+      else if (val >= 50) color = '#059669';
+      else if (val >= 20) color = '#065f46';
+      else color = '#022c22';
+    }
+    const title = `${d.date}${d.isToday ? ' (Today)' : ''}`;
+    html += `<span style="width:12px;height:12px;border-radius:2px;background:${color};${d.label ? 'position:relative' : ''}" title="${title}">${d.label ? `<span style="position:absolute;top:-14px;left:0;font-size:8px;color:var(--tx4)">${d.label}</span>` : ''}</span>`;
+    if (d.day === 6) html += '<br>';
+  });
+
+  html += '</div>';
+  html += `<div style="display:flex;align-items:center;gap:6px;justify-content:center;margin-top:10px;font-size:10px;color:var(--tx4)">
+    <span>Less</span>
+    <span style="width:10px;height:10px;border-radius:2px;background:var(--s4)"></span>
+    <span style="width:10px;height:10px;border-radius:2px;background:#022c22"></span>
+    <span style="width:10px;height:10px;border-radius:2px;background:#065f46"></span>
+    <span style="width:10px;height:10px;border-radius:2px;background:#059669"></span>
+    <span style="width:10px;height:10px;border-radius:2px;background:var(--gr)"></span>
+    <span>More</span>
+  </div>`;
+  return html;
+}
+
 function showStats() {
   api('/tracking/stats').then(s => {
     openModal('Stats',
-      `<div style="text-align:center;padding:24px 0">
+      `<div style="text-align:center;padding:20px 0 16px">
         <div style="font-size:56px;margin-bottom:8px">🔥</div>
         <div style="font-size:44px;font-weight:900;background:linear-gradient(135deg,var(--yw),var(--rd));-webkit-background-clip:text;-webkit-text-fill-color:transparent">${s.currentStreak}</div>
         <div style="color:var(--tx2);font-size:14px">Day Streak</div>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-        <div style="text-align:center;padding:16px;background:var(--bg);border-radius:var(--rs)"><div style="font-size:24px;font-weight:800">${s.totalDays}</div><div style="font-size:10px;color:var(--tx3)">Total Days</div></div>
-        <div style="text-align:center;padding:16px;background:var(--bg);border-radius:var(--rs)"><div style="font-size:24px;font-weight:800;color:var(--ac)">${s.todayCompletion}%</div><div style="font-size:10px;color:var(--tx3)">Today</div></div>
-        <div style="text-align:center;padding:16px;background:var(--bg);border-radius:var(--rs)"><div style="font-size:24px;font-weight:800">${s.trading ? s.trading.totalTrades : 0}</div><div style="font-size:10px;color:var(--tx3)">Trades</div></div>
-        <div style="text-align:center;padding:16px;background:var(--bg);border-radius:var(--rs)"><div style="font-size:24px;font-weight:800;color:${(s.trading ? s.trading.totalPnL : 0) >= 0 ? 'var(--gr)' : 'var(--rd)'}">$${((s.trading ? s.trading.totalPnL : 0) || 0).toFixed(0)}</div><div style="font-size:10px;color:var(--tx3)">P&L</div></div>
-      </div>`
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">
+        <div style="text-align:center;padding:12px;background:var(--bg);border-radius:var(--rs)"><div style="font-size:22px;font-weight:800">${s.totalDays}</div><div style="font-size:10px;color:var(--tx3)">Total Days</div></div>
+        <div style="text-align:center;padding:12px;background:var(--bg);border-radius:var(--rs)"><div style="font-size:22px;font-weight:800;color:var(--ac)">${s.todayCompletion}%</div><div style="font-size:10px;color:var(--tx3)">Today</div></div>
+        <div style="text-align:center;padding:12px;background:var(--bg);border-radius:var(--rs)"><div style="font-size:22px;font-weight:800">${s.trading ? s.trading.totalTrades : 0}</div><div style="font-size:10px;color:var(--tx3)">Trades</div></div>
+        <div style="text-align:center;padding:12px;background:var(--bg);border-radius:var(--rs)"><div style="font-size:22px;font-weight:800;color:${(s.trading ? s.trading.totalPnL : 0) >= 0 ? 'var(--gr)' : 'var(--rd)'}">$${((s.trading ? s.trading.totalPnL : 0) || 0).toFixed(0)}</div><div style="font-size:10px;color:var(--tx3)">P&L</div></div>
+      </div>
+      <div style="background:var(--bg);border-radius:var(--rs);padding:16px">${renderHeatmap(s)}</div>`
     );
   });
 }
@@ -576,4 +795,6 @@ document.addEventListener('DOMContentLoaded', () => {
   try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission() } catch { }
   refreshDate();
   updTmr();
+  setupJournalAutoSave();
+  setupSwipeNav();
 });
