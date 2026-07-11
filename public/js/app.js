@@ -94,47 +94,24 @@ function beep() {
   } catch { }
 }
 
-let authMode = 'in';
-
-function swAuth() {
-  authMode = authMode === 'in' ? 'up' : 'in';
-  $('av-in').classList.toggle('act', authMode === 'in');
-  $('av-up').classList.toggle('act', authMode === 'up');
+function swAuth(v) {
+  qa('.a-tab').forEach((t, i) => t.classList.toggle('act', v === 'in' ? i === 0 : i === 1));
+  $('av-in').classList.toggle('act', v === 'in');
+  $('av-up').classList.toggle('act', v === 'up');
   $('a-err').textContent = '';
-
-  const btn = $('auth-btn');
-  const switchBtn = $('auth-switch-btn');
-  const switchText = $('auth-switch-text');
-  if (authMode === 'in') {
-    btn.innerHTML = '<span>Sign In</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
-    btn.onclick = login;
-    switchText.textContent = "Don't have an account?";
-    switchBtn.textContent = 'Sign Up';
-  } else {
-    btn.innerHTML = '<span>Create Account</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
-    btn.onclick = register;
-    switchText.textContent = 'Already have an account?';
-    switchBtn.textContent = 'Sign In';
-  }
 }
 
 async function login() {
   const e = $('li-email').value.trim(), p = $('li-pass').value, er = $('a-err');
   er.textContent = '';
   if (!e || !p) { er.textContent = 'Fill in all fields'; return }
-  $('auth-btn').disabled = true;
-  $('auth-btn').innerHTML = '<span class="auth-loading"></span>';
   try {
     const d = await api('/auth/login', 'POST', { email: e, password: p });
     token = d.token; usr = d.user;
     localStorage.setItem('token', token);
     localStorage.setItem('user', JSON.stringify(usr));
     enterApp();
-  } catch (x) {
-    er.textContent = x.message;
-    $('auth-btn').disabled = false;
-    $('auth-btn').innerHTML = '<span>Sign In</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
-  }
+  } catch (x) { er.textContent = x.message }
 }
 
 async function register() {
@@ -142,19 +119,13 @@ async function register() {
   er.textContent = '';
   if (!u || !e || !p) { er.textContent = 'Fill in all fields'; return }
   if (p.length < 6) { er.textContent = 'Password must be 6+'; return }
-  $('auth-btn').disabled = true;
-  $('auth-btn').innerHTML = '<span class="auth-loading"></span>';
   try {
     const d = await api('/auth/register', 'POST', { username: u, email: e, password: p });
     token = d.token; usr = d.user;
     localStorage.setItem('token', token);
     localStorage.setItem('user', JSON.stringify(usr));
     enterApp();
-  } catch (x) {
-    er.textContent = x.message;
-    $('auth-btn').disabled = false;
-    $('auth-btn').innerHTML = '<span>Create Account</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
-  }
+  } catch (x) { er.textContent = x.message }
 }
 
 function logout() {
@@ -826,8 +797,6 @@ document.addEventListener('DOMContentLoaded', () => {
   updTmr();
   setupJournalAutoSave();
   setupSwipeNav();
-
-  // Enter key submits auth form
   $('li-pass').addEventListener('keydown', e => { if (e.key === 'Enter') login() });
   $('re-pass').addEventListener('keydown', e => { if (e.key === 'Enter') register() });
 });

@@ -35,8 +35,13 @@ svg{flex-shrink:0}
 .brand-icon svg{width:32px;height:32px;color:white}
 .brand h1{font-size:36px;font-weight:900;letter-spacing:-1px;text-transform:lowercase}
 .brand p{color:var(--tx2);font-size:15px;margin-top:4px}
-.auth-card{width:100%;max-width:400px;background:rgba(20,20,30,.85);backdrop-filter:blur(24px);border:1px solid var(--bd);border-radius:var(--rl);padding:24px 24px 20px;box-shadow:var(--sh)}
-.auth-card .fg{margin-bottom:12px}
+.auth-card{width:100%;max-width:400px;background:rgba(20,20,30,.85);backdrop-filter:blur(24px);border:1px solid var(--bd);border-radius:var(--rl);padding:28px;box-shadow:var(--sh)}
+.a-tabs{display:flex;position:relative;background:var(--bg);border-radius:var(--rs);padding:4px;margin-bottom:24px}
+.a-tab{flex:1;padding:10px;font-size:14px;font-weight:600;color:var(--tx3);border-radius:8px;transition:var(--e);position:relative;z-index:1}
+.a-tab.act{color:white}
+.a-ind{position:absolute;top:4px;left:4px;width:calc(50% - 4px);height:calc(100% - 8px);background:var(--ac);border-radius:8px;transition:transform .35s cubic-bezier(.4,0,.2,1)}
+.a-tabs:has(.a-tab:last-child.act) .a-ind,.a-tab:last-child.act~.a-ind{transform:translateX(100%)}
+.av{display:none}.av.act{display:block;animation:fIn .35s ease}
 .auth-card .fg:last-of-type{margin-bottom:0}
 .av{display:none}.av.act{display:block;animation:fIn .35s ease}
 @keyframes fIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
@@ -51,22 +56,7 @@ svg{flex-shrink:0}
 .glow-btn span,.glow-btn svg{position:relative;z-index:1}
 .ghost-btn{padding:14px 24px;background:transparent;border:1.5px solid var(--bd);border-radius:var(--rs);color:var(--tx2);font-size:15px;font-weight:500;cursor:pointer;transition:var(--e)}
 .ghost-btn:hover{background:var(--s2);border-color:var(--bd2)}
-.a-err{color:var(--rd);font-size:13px;margin-top:8px;min-height:0;text-align:center;line-height:1.4}
-
-/* AUTH DIVIDER */
-.auth-div{height:1px;background:var(--bd);margin:16px 0 4px}
-
-/* AUTH BUTTON */
-.auth-btn{width:100%;padding:15px 24px;background:linear-gradient(135deg,var(--ac),#ec4899);border:none;border-radius:14px;color:white;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;transition:all .2s;box-shadow:0 4px 24px rgba(124,58,237,.4)}
-.auth-btn:active{transform:scale(.97)}
-.auth-btn:disabled{opacity:.6;transform:none}
-.auth-btn svg{width:18px;height:18px}
-.auth-loading{display:inline-block;width:20px;height:20px;border:2.5px solid rgba(255,255,255,.3);border-top-color:white;border-radius:50%;animation:spin .7s linear infinite}
-
-/* AUTH SWITCH */
-.auth-switch{text-align:center;margin-top:16px;font-size:14px;color:var(--tx3)}
-.auth-switch button{background:none;border:none;color:var(--ac2);font-weight:600;cursor:pointer;font-size:14px;padding:4px 8px;transition:var(--e)}
-.auth-switch button:hover{color:var(--ac)}
+.a-err{color:var(--rd);font-size:13px;margin-top:12px;min-height:18px;text-align:center}
 
 /* TOPBAR */
 .top{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:rgba(7,7,10,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:50}
