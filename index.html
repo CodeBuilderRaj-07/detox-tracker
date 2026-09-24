@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My DSA Year</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Source+Sans+3:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --paper:#f7f5f0;--card:#fff;--ink:#1a1a18;--ink2:#5c5a54;--ink3:#9b9890;
+  --line:#e4e0d8;--line2:#d0cbc0;
+  --acc:#1d4ed8;--acc-bg:#eff4ff;--acc-line:#c7d6f5;
+  --grn:#15803d;--grn-bg:#effaf3;--grn-line:#b7e6c8;
+  --orn:#b45309;--orn-bg:#fff8eb;
+  --lv0:#ebedf0;--lv1:#9be9a8;--lv2:#40c463;--lv3:#30a14e;--lv4:#216e39;
+  --sh:0 1px 3px rgba(0,0,0,.06);--sh2:0 4px 16px rgba(0,0,0,.08);
+  --r:10px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Source Sans 3',sans-serif;background:var(--paper);color:var(--ink);line-height:1.55;min-height:100vh;-webkit-font-smoothing:antialiased}
+.top{position:sticky;top:0;z-index:50;background:rgba(247,245,240,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:.65rem 1.5rem;display:flex;align-items:center;gap:1rem}
+.logo{font:700 .95rem/1 'Fraunces',serif;display:flex;align-items:center;gap:.45rem}
+.logo b{color:var(--acc)}
+.nav{display:flex;gap:.1rem;margin-left:auto}
+.nav button{font:600 .78rem/1 'Source Sans 3';padding:.45rem .65rem;border:none;background:none;color:var(--ink3);border-radius:6px;cursor:pointer}
+.nav button:hover{color:var(--ink);background:#eeebe4}
+.nav button.on{color:var(--acc);background:var(--acc-bg)}
+.shell{max-width:960px;margin:0 auto;padding:1.75rem 1.25rem 4rem}
+.chead{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1.75rem;margin-bottom:1.25rem;box-shadow:var(--sh)}
+.chead .eb{font:600 .68rem/1 'JetBrains Mono';text-transform:uppercase;letter-spacing:.12em;color:var(--acc);margin-bottom:.5rem}
+.chead h1{font:700 1.85rem/1.15 'Fraunces',serif;letter-spacing:-.02em;margin-bottom:.4rem}
+.chead p{color:var(--ink2);font-size:.9rem;max-width:560px}
+.cmeta{display:flex;gap:1.4rem;margin-top:1.1rem;padding-top:1.1rem;border-top:1px solid var(--line);flex-wrap:wrap}
+.cm{display:flex;flex-direction:column;gap:.1rem}
+.cm-v{font:700 1.3rem/1 'Fraunces',serif}
+.cm-l{font-size:.68rem;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.streakcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1.4rem 1.5rem;margin-bottom:1.25rem;box-shadow:var(--sh)}
+.streak-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem;flex-wrap:wrap;gap:.75rem}
+.streak-title{font:600 .82rem/1 'Source Sans 3';color:var(--ink2);margin-bottom:.3rem}
+.streak-big{font:900 2.4rem/1 'Fraunces',serif;color:var(--orn)}
+.streak-big small{font:600 .85rem/1 'Source Sans 3';color:var(--ink3);margin-left:.3rem}
+.streak-stats{display:flex;gap:1.25rem}
+.ss{text-align:right}
+.ss-v{font:700 1.15rem/1.1 'Fraunces',serif}
+.ss-l{font-size:.65rem;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.hm-wrap{overflow-x:auto;padding-bottom:.25rem}
+.hm{display:flex;gap:3px}
+.hm-col{display:flex;flex-direction:column;gap:3px}
+.hm-cell{width:12px;height:12px;border-radius:2.5px;background:var(--lv0);transition:.1s;cursor:pointer;position:relative}
+.hm-cell:hover{outline:2px solid var(--ink);outline-offset:1px;z-index:2}
+.hm-cell.l1{background:var(--lv1)}.hm-cell.l2{background:var(--lv2)}.hm-cell.l3{background:var(--lv3)}.hm-cell.l4{background:var(--lv4)}
+.hm-cell.today{outline:2px solid var(--acc);outline-offset:1px}
+.hm-months{display:flex;gap:3px;margin-bottom:.3rem;padding-left:0}
+.hm-months span{font:600 .6rem/1 'JetBrains Mono';color:var(--ink3);min-width:0}
+.hm-legend{display:flex;align-items:center;gap:.3rem;justify-content:flex-end;margin-top:.6rem;font-size:.68rem;color:var(--ink3)}
+.hm-legend .sw{width:11px;height:11px;border-radius:2.5px}
+.tip{position:fixed;background:var(--ink);color:#fff;font:500 .72rem/1.4 'Source Sans 3';padding:.4rem .6rem;border-radius:6px;pointer-events:none;opacity:0;transition:.1s;z-index:999;white-space:nowrap}
+.tip.show{opacity:1}
+.tabs{display:flex;gap:.25rem;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:.3rem;margin-bottom:1.25rem;width:fit-content;box-shadow:var(--sh);flex-wrap:wrap}
+.tabs button{font:600 .8rem/1 'Source Sans 3';padding:.5rem .85rem;border:none;background:none;color:var(--ink3);border-radius:7px;cursor:pointer}
+.tabs button:hover{color:var(--ink)}
+.tabs button.on{background:var(--acc);color:#fff}
+.panel{display:none}.panel.on{display:block;animation:fu .2s ease}
+@keyframes fu{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.prog{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1.15rem 1.4rem;margin-bottom:1.25rem;box-shadow:var(--sh)}
+.prog-top{display:flex;justify-content:space-between;margin-bottom:.5rem;font-weight:600;font-size:.84rem}
+.prog-top span:last-child{font-family:'JetBrains Mono';color:var(--acc)}
+.pbar{height:9px;background:#eeebe4;border-radius:99px;overflow:hidden}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),#3b82f6);border-radius:99px;transition:width .6s cubic-bezier(.22,1,.36,1)}
+.mgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:.5rem;margin-top:1rem}
+.mtile{background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:.55rem .6rem;text-align:center;cursor:pointer;transition:.12s}
+.mtile:hover{border-color:var(--acc-line);background:var(--acc-bg)}
+.mtile .mt-n{font:600 .62rem/1 'JetBrains Mono';color:var(--ink3);text-transform:uppercase;letter-spacing:.05em}
+.mtile .mt-p{font:700 1rem/1.2 'Fraunces',serif;margin-top:.15rem}
+.mtile .pbar{height:4px;margin-top:.3rem}
+/* month / week cards with buttons */
+.mcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1.15rem 1.25rem;margin-bottom:.75rem;box-shadow:var(--sh)}
+.mcard-top{display:flex;align-items:flex-start;gap:.85rem}
+.mcard-badge{font:600 .65rem/1 'JetBrains Mono';background:var(--acc-bg);color:var(--acc);border:1px solid var(--acc-line);padding:.35rem .55rem;border-radius:6px;min-width:52px;text-align:center;flex-shrink:0;margin-top:.15rem}
+.mcard-info{flex:1;min-width:0}
+.mcard-info h2{font:700 1.15rem/1.25 'Fraunces',serif;margin-bottom:.2rem}
+.mcard-info .theme{font-size:.84rem;color:var(--ink2)}
+.mcard-stat{font:600 .75rem/1.3 'JetBrains Mono';color:var(--ink3);text-align:right;flex-shrink:0}
+.mcard-stat b{display:block;font:700 1.1rem/1.2 'Fraunces',serif;color:var(--acc)}
+.mcard-bar{margin-top:.75rem}
+.mweeks{display:none;margin-top:.85rem;padding-top:.85rem;border-top:1px dashed var(--line2)}
+.mcard.open .mweeks{display:block;animation:fu .15s ease}
+.wcard{border:1px solid var(--line);border-radius:8px;margin-bottom:.5rem;overflow:hidden;background:var(--card)}
+.wcard.open{border-color:var(--acc-line)}
+.whead{display:flex;align-items:center;gap:.7rem;padding:.75rem .9rem;cursor:pointer;user-select:none;background:var(--paper);transition:.1s}
+.whead:hover{background:#f0ede6}
+.wcard.open .whead{background:var(--acc-bg)}
+.wbadge{font:600 .62rem/1 'JetBrains Mono';background:var(--card);border:1px solid var(--line);padding:.3rem .5rem;border-radius:6px;min-width:40px;text-align:center}
+.wcard.open .wbadge{background:#fff;border-color:var(--acc-line);color:var(--acc)}
+.winfo{flex:1;min-width:0}
+.winfo .wt{font:600 .9rem/1.3 'Source Sans 3'}
+.winfo .ws{font-size:.74rem;color:var(--ink3);margin-top:.1rem}
+.wbtn{font:700 .72rem/1 'Source Sans 3';padding:.45rem .75rem;background:var(--card);border:1.5px solid var(--line2);border-radius:7px;cursor:pointer;color:var(--ink2);transition:.12s;flex-shrink:0}
+.wbtn:hover{border-color:var(--acc);color:var(--acc);background:var(--acc-bg)}
+.wbtn.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.wdays{display:none;padding:.65rem;border-top:1px solid var(--line)}
+.wcard.open .wdays{display:block}
+.drow{border:1px solid var(--line);border-radius:8px;margin-bottom:.4rem;overflow:hidden;background:var(--card)}
+.drow.open{border-color:var(--acc-line);box-shadow:var(--sh)}
+.dhead{display:flex;align-items:center;gap:.65rem;padding:.65rem .8rem;cursor:pointer;user-select:none;transition:.1s}
+.dhead:hover{background:#faf9f6}
+.drow.open .dhead{background:var(--acc-bg)}
+.cbx{width:20px;height:20px;border:1.5px solid var(--line2);border-radius:5px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;background:var(--card);transition:.1s;flex-shrink:0}
+.cbx:hover{border-color:var(--grn)}
+.cbx.on{background:var(--grn);border-color:var(--grn)}
+.cbx.on::after{content:'✓';color:#fff;font:800 .65rem/1 'Source Sans 3'}
+.dtitle{font:600 .88rem/1.35 'Source Sans 3';flex:1;min-width:0}
+.dsub{font-size:.72rem;color:var(--ink3);flex-shrink:0}
+.dbtn{font:700 .7rem/1 'Source Sans 3';padding:.4rem .7rem;background:var(--card);border:1.5px solid var(--line2);border-radius:7px;cursor:pointer;color:var(--ink2);transition:.12s;flex-shrink:0}
+.dbtn:hover{border-color:var(--grn);color:var(--grn)}
+.dbtn.on{background:var(--grn);border-color:var(--grn);color:#fff}
+.ddetail{display:none;padding:.75rem .85rem .85rem;border-top:1px solid var(--line);background:#fcfbf8}
+.drow.open .ddetail{display:block}
+.dblock{border:1px solid var(--line);border-radius:7px;margin-bottom:.5rem;overflow:hidden;background:var(--card)}
+.dblock-h{display:flex;align-items:center;gap:.45rem;padding:.45rem .65rem;background:var(--paper);border-bottom:1px solid var(--line);font:600 .68rem/1 'JetBrains Mono';text-transform:uppercase;letter-spacing:.07em;color:var(--ink2)}
+.dblock-h .dot{width:8px;height:8px;border-radius:50%}
+.dblock-b{padding:.5rem .6rem}
+.step{display:flex;gap:.55rem;align-items:flex-start;padding:.5rem .65rem;background:var(--paper);border:1px solid var(--line);border-radius:7px;font-size:.83rem;cursor:pointer;margin-bottom:.35rem;transition:.1s;line-height:1.4}
+.step:hover{border-color:var(--line2);background:#fff}
+.step.done{opacity:.5}
+.step.done .stx{text-decoration:line-through;color:var(--ink3)}
+.step .ck{width:16px;height:16px;border:1.5px solid var(--line2);border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:.1rem;font-size:.6rem;background:var(--card)}
+.step.done .ck{background:var(--grn);border-color:var(--grn);color:#fff}
+.step a{color:var(--acc);text-decoration:none;font-weight:600}
+.step a:hover{text-decoration:underline}
+.rlink{display:inline-flex;align-items:center;gap:.35rem;font:600 .75rem/1 'Source Sans 3';padding:.4rem .65rem;background:var(--acc-bg);border:1px solid var(--acc-line);color:var(--acc);border-radius:7px;text-decoration:none;margin:.1rem .2rem .35rem 0;transition:.1s}
+.rlink:hover{background:var(--acc);color:#fff}
+.rlink.yt{background:#fff1f1;border-color:#ffc9c9;color:#c81e1e}
+.rlink.yt:hover{background:#c81e1e;color:#fff}
+.rlink.vs{background:#eef6ff;border-color:#c9e2ff}
+.rlink.vs:hover{background:var(--acc);color:#fff;border-color:var(--acc)}
+.dayok{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-top:.75rem;padding-top:.7rem;border-top:1px dashed var(--line2);flex-wrap:wrap}
+.dayok .q{font:600 .82rem/1.4 'Source Sans 3';color:var(--ink2)}
+.dayok .q small{display:block;font-weight:400;color:var(--ink3);font-size:.75rem}
+.note{font-size:.78rem;color:var(--ink3);margin-top:.4rem}
+/* verified list in overview */
+.vlist{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1.35rem 1.5rem;box-shadow:var(--sh);margin-bottom:.75rem}
+.vlist h2{font:700 1.05rem/1.3 'Fraunces',serif;margin-bottom:.5rem}
+.vlist ul{margin:0;padding-left:1.15rem;color:var(--ink2);font-size:.86rem;display:flex;flex-direction:column;gap:.3rem}
+.ovgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+.ovtile{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1.05rem 1.15rem;box-shadow:var(--sh);cursor:pointer;transition:.12s}
+.ovtile:hover{border-color:var(--acc-line);background:var(--acc-bg)}
+.ovtile .n{font:600 .65rem/1 'JetBrains Mono';color:var(--acc);text-transform:uppercase;letter-spacing:.08em}
+.ovtile .t{font:600 .9rem/1.3 'Source Sans 3';margin:.35rem 0 .15rem}
+.ovtile .s{font-size:.72rem;color:var(--ink3)}
+.ovtile .pbar{height:5px;margin-top:.45rem}
+.mgrid6{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+@media(max-width:800px){
+  .mgrid{grid-template-columns:repeat(3,1fr)}
+  .ovgrid,.mgrid6{grid-template-columns:1fr}
+  .mcard-top{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="logo"><b>◆</b> My DSA Year</div>
+  <div class="nav">
+    <button class="on" onclick="go('ov',this)">Overview</button>
+    <button onclick="go('yr',this)">12 Months</button>
+    <button onclick="go('cur',this)">This Month</button>
+    <button onclick="go('streak',this)">Streak</button>
+  </div>
+</div>
+<div class="shell">
+  <div class="chead">
+    <div class="eb">Personal Plan · 1 Year · 2026–2027</div>
+    <h1>DSA &amp; Java → Google / Meta L4</h1>
+    <p>12-month roadmap from C programmer to interview-ready. Track every day, build your streak, and don't break the chain.</p>
+    <div class="cmeta">
+      <div class="cm"><span class="cm-v" id="hDays">0/365</span><span class="cm-l">Days active</span></div>
+      <div class="cm"><span class="cm-v" id="hDone">0</span><span class="cm-l">Days completed</span></div>
+      <div class="cm"><span class="cm-v" id="hProb">0</span><span class="cm-l">Problems</span></div>
+      <div class="cm"><span class="cm-v" id="hCur">0</span><span class="cm-l">Current streak</span></div>
+      <div class="cm"><span class="cm-v" id="hBest">0</span><span class="cm-l">Best streak</span></div>
+    </div>
+  </div>
+
+  <div class="streakcard">
+    <div class="streak-top">
+      <div>
+        <div class="streak-title">Current streak</div>
+        <div class="streak-big">🔥 <span id="curStreak">0</span><small>days</small></div>
+      </div>
+      <div class="streak-stats">
+        <div class="ss"><div class="ss-v" id="bestStreak">0</div><div class="ss-l">Longest</div></div>
+        <div class="ss"><div class="ss-v" id="totalActive">0</div><div class="ss-l">Total days</div></div>
+        <div class="ss"><div class="ss-v" id="thisWeek">0</div><div class="ss-l">This week</div></div>
+      </div>
+    </div>
+    <div class="hm-wrap">
+      <div class="hm-months" id="hmMonths"></div>
+      <div class="hm" id="heatmap"></div>
+    </div>
+    <div class="hm-legend">Less <span class="sw" style="background:var(--lv0)"></span><span class="sw" style="background:var(--lv1)"></span><span class="sw" style="background:var(--lv2)"></span><span class="sw" style="background:var(--lv3)"></span><span class="sw" style="background:var(--lv4)"></span> More</div>
+  </div>
+
+  <div class="prog">
+    <div class="prog-top"><span>1-year plan completion</span><span id="ovPct">0%</span></div>
+    <div class="pbar"><i id="ovBar" style="width:0%"></i></div>
+    <div class="mgrid" id="mGrid"></div>
+  </div>
+
+  <div class="tabs">
+    <button class="on" onclick="go('ov',this)">Overview</button>
+    <button onclick="go('yr',this)">12 Months</button>
+    <button onclick="go('cur',this)">This Month</button>
+    <button onclick="go('streak',this)">Streak</button>
+  </div>
+
+  <div class="panel on" id="p-ov">
+    <div class="vlist">
+      <h2>✅ Final plan — verified against 2026 sources</h2>
+      <ul>
+        <li><b>Pattern-first:</b> ~300–350 problems over 12 months (sweet spot for Google/Meta 2026 — not 500+).</li>
+        <li><b>Google L4:</b> no standalone system design round — design appears lightly inside coding. Meta: design round is real.</li>
+        <li><b>Meta 2026:</b> AI-enabled coding round — narrate prompts, read/debug generated code, weekly bug-hunt (Months 8–11).</li>
+        <li><b>Google pilot:</b> “Code Comprehension” round (read/debug code) — ask your recruiter; prepped from Month 8.</li>
+        <li><b>Mocks start Month 2</b> (Week 8) and run monthly — front-loaded, not saved for the end.</li>
+        <li><b>Gate:</b> 80% of new Mediums under 25 min before drilling Hard.</li>
+        <li><b>8 STAR stories</b> + portfolio projects + spaced re-solve of starred problems every 2 weeks.</li>
+      </ul>
+    </div>
+    <div class="ovgrid" id="ovGrid"></div>
+  </div>
+
+  <div class="panel" id="p-yr"></div>
+  <div class="panel" id="p-cur"></div>
+  <div class="panel" id="p-streak"></div>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+/* ═══ STATE ═══ */
+let S={active:{},done:{},steps:{},probs:{},notes:{},pats:{},best:0,cur:0};
+function load(){try{const r=localStorage.getItem('dsa-year-v1');if(r)S=JSON.parse(r)}catch(e){}
+  if(!S.active)S.active={};if(!S.done)S.done={};if(!S.steps)S.steps={};
+  if(!S.probs)S.probs={};if(!S.notes)S.notes={};if(!S.pats)S.pats={};
+}
+function save(){try{localStorage.setItem('dsa-year-v1',JSON.stringify(S))}catch(e){} refresh()}
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function markActive(){S.active[today()]=1;recalcStreak();save()}
+function recalcStreak(){
+  let cur=0,d=new Date();
+  if(S.active[ymd(d)]){while(S.active[ymd(d)]){cur++;d.setDate(d.getDate()-1)}}
+  else{d.setDate(d.getDate()-1);while(S.active[ymd(d)]){cur++;d.setDate(d.getDate()-1)}}
+  S.cur=cur;
+  const dates=Object.keys(S.active).sort();
+  let run=0,best=S.best||0,prev=null;
+  dates.forEach(dt=>{
+    if(prev){const p=new Date(prev),c=new Date(dt);const diff=(c-p)/86400000;run=diff===1?run+1:1}else run=1;
+    if(run>best)best=run;prev=dt;
+  });
+  S.best=best;
+}
+
+/* ═══ HEATMAP ═══ */
+function buildHeatmap(){
+  const hm=document.getElementById('heatmap');
+  const mn=document.getElementById('hmMonths');
+  const now=new Date();
+  const end=new Date(now);end.setDate(end.getDate()+(6-end.getDay()));
+  const start=new Date(end);start.setDate(start.getDate()-52*7);
+  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  let lastM=-1,html='',mhtml='';
+  for(let w=0;w<53;w++){
+    html+='<div class="hm-col">';
+    for(let d=0;d<7;d++){
+      const dt=new Date(start);dt.setDate(dt.getDate()+w*7+d);
+      const key=ymd(dt);
+      const lv=S.active[key]?(S.done[key]?4:3):0;
+      const future=dt>now;
+      const isToday=key===today();
+      html+='<div class="hm-cell '+(lv?'l'+lv:'')+(isToday?' today':'')+'" '+(future?'style="opacity:.3;pointer-events:none"':'')+' data-date="'+key+'" data-lv="'+lv+'" onmousemove="showTip(event,\''+key+'\','+lv+')" onmouseleave="hideTip()"></div>';
+    }
+    html+='</div>';
+    const colDate=new Date(start);colDate.setDate(colDate.getDate()+w*7);
+    const m=colDate.getMonth();
+    if(m!==lastM){mhtml+='<span style="width:15px">'+months[m]+'</span>';lastM=m}else mhtml+='<span style="width:15px"></span>';
+  }
+  hm.innerHTML=html;mn.innerHTML=mhtml;
+}
+function showTip(e,date,lv){
+  const t=document.getElementById('tip');
+  const msgs=['No activity','Light day','Studied','Good session','Crushed it'];
+  t.textContent=date+' — '+(msgs[lv]||'No activity');
+  t.classList.add('show');
+  t.style.left=(e.clientX+12)+'px';t.style.top=(e.clientY-30)+'px';
+}
+function hideTip(){document.getElementById('tip').classList.remove('show')}
+function streakStats(){
+  recalcStreak();
+  const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v};
+  set('curStreak',S.cur||0);set('bestStreak',S.best||0);
+  set('totalActive',Object.keys(S.active).length);
+  set('hCur',S.cur||0);set('hBest',S.best||0);
+  set('hDays',Object.keys(S.active).length+'/365');
+  const now=new Date();const dow=now.getDay();let wk=0;
+  for(let i=0;i<=dow;i++){const d=new Date(now);d.setDate(d.getDate()-dow+i);if(S.active[ymd(d)])wk++}
+  set('thisWeek',wk);
+}
+
+/* ═══ NAV ═══ */
+function go(id,btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  document.getElementById('p-'+id).classList.add('on');
+  document.querySelectorAll('.nav button,.tabs button').forEach(b=>b.classList.remove('on'));
+  if(btn)btn.classList.add('on');
+  else document.querySelectorAll('.nav button,.tabs button').forEach(b=>{
+    if((id==='ov'&&b.textContent==='Overview')||(id==='yr'&&b.textContent==='12 Months')||(id==='cur'&&b.textContent==='This Month')||(id==='streak'&&b.textContent==='Streak'))
+      b.classList.add('on');
+  });
+  if(id==='yr')renderMonths();
+  if(id==='cur')renderCur();
+  if(id==='streak')renderStreakPanel();
+}
+
+/* ═══ 12-MONTH DATA ═══ */
+const MONTHS=[
+{m:1,n:"Java Foundations + DSA Basics",theme:"Setup, OOP, Strings, arrays, first patterns",
+ weeks:[
+  {w:1,t:"Setup + Java basics",days:["Install VS Code, JDK, LeetCode, VS Code extensions","Hello World + variables, data types, operators","Control flow: if/else, switch, loops","Arrays in Java vs C arrays","Functions/methods, static keyword","Strings: immutability, common methods","Week review: convert 2 C programs to Java"]},
+  {w:2,t:"OOP + Strings deep",days:["Classes, objects, constructors, this","Inheritance, polymorphism, interfaces","Exceptions + ArrayList basics","String vs StringBuilder vs StringBuffer","HashMap & HashSet intro","Solve LC 1, LC 217, LC 49","Week review + cheatsheet.md started"]},
+  {w:3,t:"Pattern: Two Pointers + Window",days:["Two pointers: end, fast/slow, same-dir","Solve LC 283, LC 11, LC 15","Sliding window: fixed size","Sliding window: variable/shrink","Solve LC 3, LC 209, LC 438","Pattern drill: 3 problems timed","Week review + gate check"]},
+  {w:4,t:"Pattern: Stack + Binary Search",days:["Stack: push/pop/peek, Deque as stack","Monotonic stack: next greater","Solve LC 20, LC 739, LC 150","Binary search template (lo/hi/mid)","Binary search on answer","Solve LC 704, LC 34, LC 875","Month 1 review: re-solve 10 starred"]}
+ ]},
+{m:2,n:"Linked Lists, Trees, Recursion",theme:"Pointers, tree traversals, BST, recursion comfort",
+ weeks:[
+  {w:5,t:"Linked List core",days:["ListNode class, traversal, dummy head","Reverse Linked List iterative + recursive","Merge two sorted lists","Cycle detection (Floyd's)","Remove nth from end, swap pairs","Solve LC 206, 21, 141, 19, 25","Week review + 5 starred re-solve"]},
+  {w:6,t:"Trees: traversals",days:["Binary tree: DFS pre/in/postorder","BFS level order with Queue","Max depth, invert, path sum","Validate BST + Kth smallest","Construct from traversals","Solve LC 104, 226, 102, 98, 230","Week review + gate check"]},
+  {w:7,t:"Trees: hard + BST ops",days:["Lowest Common Ancestor (LC 236)","Max path sum (LC 124) — hard","Serialize/deserialize concept","BST insert/delete/search","Balanced tree check, diameter","Solve LC 236, 124, 113, 110, 543","Week review + timed 3 mediums"]},
+  {w:8,t:"Recursion mastery + Mock 1",days:["Recursion: stack frames, base cases","Backtracking template intro","Subsets + permutations","Combination sum","MOCK INTERVIEW #1 (60 min)","Write feedback + fix weak spots","Month 2 review: 40 problems milestone"]}
+ ]},
+{m:3,n:"Heaps, Hashing Advanced, Graphs I",theme:"PriorityQueue, advanced hash, graph basics",
+ weeks:[
+  {w:9,t:"Heap / PriorityQueue",days:["PriorityQueue min-heap syntax","Max-heap with Comparator","Top-K patterns","Solve LC 215, 347, 973","Merge K sorted lists concept","Solve LC 23 (merge k lists)","Week review + cheatsheet"]},
+  {w:10,t:"Advanced Hashing",days:["Two sum variants gallery","Anagram grouping techniques","Subarray sum with prefix+hash","LRU cache design (LC 146)","Solve LC 560, 238, 146, 380","Frequency + sliding window combo","Week review + gate check"]},
+  {w:11,t:"Graphs: BFS/DFS",days:["Graph representation: adj list/matrix","DFS recursive + iterative (stack)","BFS with Queue + visited set","Number of Islands (LC 200)","Rotting Oranges multi-source BFS (LC 994)","Clone Graph (LC 133), Max Area (LC 695)","Week review + 4 graph problems"]},
+  {w:12,t:"Graphs: Topo + Dijkstra",days:["Topological sort: Kahn's + DFS","Course Schedule I & II","Dijkstra with min-heap","Network Delay Time (LC 743)","Union-Find intro (Disjoint Set)","MOCK INTERVIEW #2 (60 min)","Month 3 review: 80 problems milestone"]}
+ ]},
+{m:4,n:"Dynamic Programming Deep",theme:"1D, 2D, knapsack, strings DP, grids",
+ weeks:[
+  {w:13,t:"Linear DP",days:["Memoization vs tabulation","Climbing stairs, house robber","Coin change (LC 322)","Word break (LC 139)","Longest increasing subsequence O(n²)","Decode ways, jump game II","Week review + DP template"]},
+  {w:14,t:"2D DP + Grids",days:["2D table filling technique","Unique paths LC 62, 63","Minimum path sum LC 64","Longest common subsequence LC 1143","Edit distance LC 72","Maximal square LC 221","Week review + gate check"]},
+  {w:15,t:"Knapsack + Strings DP",days:["0/1 knapsack pattern","Partition equal subset LC 416","Target sum LC 494","Palindromic subsequences LC 516","Distinct subsequences LC 115","Interleaving string LC 97","Week review + timed 3 DP mediums"]},
+  {w:16,t:"DP patterns consolidation",days:["Interval DP concept (burst balloons read)","Stock DP series LC 121/122/123/188","Palindrome partitioning LC 132","Regular expression matching LC 10 (read)","Re-solve weakest 5 DP problems","MOCK INTERVIEW #3 (60 min)","Month 4 review: 120 problems milestone"]}
+ ]},
+{m:5,n:"Backtracking, Greedy, Intervals",theme:"Search trees, scheduling, interval logic",
+ weeks:[
+  {w:17,t:"Backtracking deep",days:["N-Queens LC 51","Sudoku solver LC 37","Word search II LC 212","Letter combinations, phone keypad","Partition to K equal subsets","Restore IP addresses, binary strings","Week review + template from memory"]},
+  {w:18,t:"Greedy",days:["When greedy is safe (exchange argument)","Jump game I & II LC 55/45","Gas station LC 134","Candy LC 135","Task scheduler LC 621","Hand of straights, lemonade change","Week review + gate check"]},
+  {w:19,t:"Intervals + Prefix",days:["Merge intervals LC 56","Insert interval LC 57","Meeting rooms I & II concept","Minimum number of arrows LC 452","Prefix sum techniques","Subarray equals K LC 560 redo","Week review + 3 timed problems"]},
+  {w:20,t:"Bit manipulation + Math",days:["XOR tricks, power of two","Single number series","Counting bits, range XOR","Sieve of Eratosthenes","Pow(x,n) fast power","MOCK INTERVIEW #4 (60 min)","Month 5 review: 160 problems milestone"]}
+ ]},
+{m:6,n:"Mid-Point: System Design Intro",theme:"Scale up, design basics, half-year review",
+ weeks:[
+  {w:21,t:"System design basics (Meta / L5-ready)",days:["Latency, throughput, CAP theorem — read + notes","Load balancer, reverse proxy, caching (LRU/TTL)","SQL vs NoSQL, replication, sharding intro","Design pastebin / URL shortener (45 min, write-up)","Note: Google L4 has NO standalone design round — this preps Meta + future L5","Design chat (WhatsApp): entities + message flow","Week review: 1-page design template saved"]},
+  {w:22,t:"Design practice + code comprehension",days:["Design Twitter/news feed (Meta-style: social graph)","Bug-hunt drill: take a solved LC solution, find planted bug","Code comprehension: read unfamiliar snippet, explain behavior","Rate limiter + consistent hashing","Design YouTube: storage + CDN trade-offs","Practice: debug generated code — spot the off-by-one without running","Week review + gate check"]},
+  {w:23,t:"Half-year audit",days:["Re-solve starred problems (60 min timed) — retention check","Identify 5 weakest patterns","Deep dive: redo weakest pattern all week","Rewrite patterns.md from memory","Gate: 80% new Mediums under 25 min? (if no, stay on Medium)","Portfolio: 3 GitHub projects pinned, quantified READMEs","Mid-year retro: adjust months 7-12"]},
+  {w:24,t:"Behavioral + resume",days:["Write 8 STAR stories (full draft)","Resume: quantified bullet points (impact + metric)","LinkedIn optimization + headline","Cold outreach list: 20 companies + referral angles","MOCK INTERVIEW #5 (90 min full loop)","Application materials ready","Month 6 review: halfway checkpoint"]}
+ ]},
+{m:7,n:"Advanced DSA",theme:"Hard problems, rare patterns, speed",
+ weeks:[
+  {w:25,t:"Advanced trees",days:["Segment tree concept + template","Binary indexed tree (Fenwick)","Trie: insert/search/prefix","Word dictionary, add & search","Implement Trie LC 208","Trie + word search II","Week review"]},
+  {w:26,t:"Advanced graphs",days:["Bellman-Ford, Floyd-Warshall","Minimum spanning tree (Kruskal/Prim)","Bridges and articulation points","Graph variants gallery","Solve LC 787, 743, 1584","Shortest path variants drill","Week review + gate check"]},
+  {w:27,t:"Advanced DP",days:["Bitmask DP intro","Partition DP (burst balloons)","Digit DP concept (read + 1 example)","Probability/expected value DP read","Hard DP: LC 10, 44, 72 redo","Re-solve 10 hardest solved so far","Week review + timed hard attempt"]},
+  {w:28,t:"Monotonic + advanced patterns",days:["Monotonic stack gallery","Monotonic queue (sliding window max LC 239)","Cartesian tree concept","Reservoir sampling","Randomized algorithms overview","Solve LC 239, 84, 85","Month 7 review: 220 problems milestone"]}
+ ]},
+{m:8,n:"Speed + Mock Loop Begins",theme:"Solve faster, timed sets, mock cadence",
+ weeks:[
+  {w:29,t:"Speed drilling",days:["Easy set: 10 problems in 90 min","Medium set: 4 problems in 90 min","Hard: 1 problem in 60 min (only if Medium gate passed)","Pattern recognition drill (title only → approach in 2 min)","Timed: blind pick from unseen list","Review wrong answers in notes","Week review + pace tracking"]},
+  {w:30,t:"Mock loop 1/2 + Meta AI round",days:["MOCK INTERVIEW #6 (Google-style: 2 coding, no design round)","Meta AI-enabled practice: narrate prompts out loud, read completion ≥1 min before accepting","Bug-hunt session: working solution + subtle bug injected → find it","Deep feedback: communication, bugs, time","Re-solve same problems 1 week later (spaced repetition)","STAR stories: 8 stories, practice aloud recording","Weekly: 1 integration-style vignette (two libraries, small feature)"]},
+  {w:31,t:"Mock loop 2/2",days:["MOCK INTERVIEW #7 (Meta-style: AI tool round)","Practice: explain code while using docs","Behavioral: 6 stories 90-sec each","Company research: Google/Meta eng blog","Apply: 5 positions (referrals first)","Weekly timed set: 3 mediums","Week review"]},
+  {w:32,t:"Month consolidation",days:["Re-solve 20 starred problems","Weakest pattern deep-dive","patterns.md full rewrite","Timed: full 3-problem interview sim","Fix any Java code smells across solutions","MOCK INTERVIEW #8 (friend/pramp)","Month 8 review: 270 problems milestone"]}
+ ]},
+{m:9,n:"Company-Specific Prep",theme:"Google/Meta past questions, tagged lists",
+ weeks:[
+  {w:33,t:"Google tagged easy+medium",days:["LC Top Google 15 Easy","LC Top Google 15 Medium (part 1)","LC Top Google 15 Medium (part 2)","Review Google weekly contest problems","Note Google-style: follow-ups, edge cases","Timed: 3 Google mediums","Week review"]},
+  {w:34,t:"Google tagged hard + Meta",days:["LC Top Google 10 Hard (attempt — only after Medium gate)","LC Top Meta 15 Easy+Medium","Meta AI round: bug-hunt + integration vignette (2 libs)","Google code-comprehension: read PR diff, explain + improve","Note: ask recruiter if your loop includes code comprehension","Re-solve misses from week 33","MOCK INTERVIEW #9 (Google loop sim)"]},
+  {w:35,t:"Meta deep + system design round",days:["Meta tagged mediums continued","Design: News Feed deep dive","Design: Instagram/WhatsApp storage","Meta behavioral: 5 core stories","Practice: 'Move Fast' values stories","Timed Meta-style: 2 mediums + design","Week review"]},
+  {w:36,t:"Mixed company sweep",days:["Amazon leadership principles (read)","Apple/Stripe tagged easy (light)","Review all company tags you've done","Gap analysis: which companies fit now","Application batch: 10 companies","MOCK INTERVIEW #10 (full loop)","Month 9 review: 310 problems milestone"]}
+ ]},
+{m:10,n:"Interview Simulation Month",theme:"Full loops, pressure training, polish",
+ weeks:[
+  {w:37,t:"Full loop sims 1-2",days:["FULL LOOP Google-style: 2 coding + 1 behavioral (no design)","Feedback doc: what broke under pressure","Fix communication: Clarify → Brute → Bottleneck → Optimize → Code → Test","Rehearse intro + 'tell me about yourself'","STAR stories: 8 stories final polish","Apply: 10 more positions","Week review"]},
+  {w:38,t:"Full loop sims 3-4",days:["FULL LOOP again (different problems)","Design round: 45 min whiteboard sim","Behavioral: record yourself on camera","Watch recording: filler words, structure","Fix top 3 issues from recordings","Weekly timed: unseen 3 problems","Week review + gate check"]},
+  {w:39,t:"Weakness elimination",days:["Audit all wrong/timed-out problems","Pattern-by-pattern gap fill","Hardest 10 unsolved: dedicated sessions","Teach 2 patterns to a friend (record)","Code review your own old solutions","MOCK INTERVIEW #11 (stress test)","Week review"]},
+  {w:40,t:"Pre-offer readiness check",days:["Simulate offer-negotiation talk (read scripts)","Salary research: levels.fyi Google/Meta L4 bands","Complete: ~300–350 problems milestone (quality > count)","All 12 patterns self-rated 4/5+","8 STAR stories: under 2 min each, adaptable","Portfolio: 3 polished GitHub projects + resume final","Month 10 review: interview-ready gate"]}
+ ]},
+{m:11,n:"Application Blitz + Final Polish",theme:"Apply everywhere, referrals, final gaps",
+ weeks:[
+  {w:41,t:"Application push week 1",days:["Apply: 15 roles (customized blurbs)","LinkedIn: message 10 recruiters/engineers","Referral requests: 5 warm contacts","Follow-up template for no-replies","Track applications in spreadsheet","Keep solving: 5 problems/day","Week review"]},
+  {w:42,t:"Application push week 2",days:["Apply: 15 more roles","Practice OA/assessment style (HackerRank)","Timed OA simulation: 90 min 3 problems","Fix OA-specific: input parsing, edge cases","Portfolio site or README polish","Keep streak: daily 1-2 problems","Week review + gate check"]},
+  {w:43,t:"Interview weeks begin",days:["Any scheduled OAs/phone screens","Post-interview: debrief notes same day","Adjust prep based on real feedback","Light review: patterns.md daily 15 min","STAR stories: keep fresh with rehearsal","Reduce new problems; focus on review","Week review"]},
+  {w:44,t:"Sustain + adapt",days:["Review companies you heard back from","Second-wave applications if needed","Advanced topics optional: concurrency, JVM","Read: 'Designing Data-Intensive Applications' ch1-4","Mock weekly: keep edge sharp","MOCK INTERVIEW #12 (final full loop)","Month 11 review: applications out"]}
+ ]},
+{m:12,n:"Offer, Negotiate, or Level Up",theme:"Close the loop or extend to L5 track",
+ weeks:[
+  {w:45,t:"Final interview push",days:["All scheduled interviews this week","Daily: 30 min light review + 1 easy","Sleep, exercise, no cramming night before","Post-interval: debrief + learn","Send thank-you notes within 24h","Track pipeline status","Week review"]},
+  {w:46,t:"Decision week",days:["Compare offers (comp, team, growth)","levels.fyi + teamblind research","Negotiation prep: scripts + numbers","Ask for time if multiple processes pending","Decide: sign or continue loop","Document learnings for future self","Week review + gate check"]},
+  {w:47,t:"Onboarding prep (if signed)",days:["Read team's tech stack docs","Review system design for their domain","Clone their OSS repos, read code style","Set up dev environment early","30-60-90 day plan draft","Keep light problem solving (maintain)","Week review"]},
+  {w:48,t:"Year retro + next year plan",days:["Full retro: what worked, what wasted time","patterns.md final version (teach-ready)","Portfolio: pin best 5 contributions","Set Year 2 goal (L5 / specialize / open source)","Share learnings: blog post or mentee help","Celebrate: you did a full year","FINAL: mark year complete"]}
+ ]}
+];
+
+/* ═══ DAY DETAIL ═══ */
+function extractLCs(title){
+  const out=[];const re=/LC\s*(\d+)/gi;let m;
+  while((m=re.exec(title)))out.push(m[1]);
+  return out;
+}
+function ytQuery(title){
+  let q=title.replace(/LC\s*\d+/gi,'').replace(/\(.*?\)/g,'').replace(/[—–-]/g,' ').replace(/\bweek review.*$/i,'').replace(/\bMonth \d+ review.*$/i,'').replace(/\bFINAL.*$/i,'').trim();
+  if(!q||q.length<2)q='data structures algorithms java';
+  return encodeURIComponent(q+' explained');
+}
+function dayDetail(title){
+  const lcs=extractLCs(title);
+  const isMock=/MOCK|FULL LOOP|INTERVIEW/i.test(title);
+  const isReview=/Week review|Month \d+ review|FINAL|retro|gate check|milestone/i.test(title);
+  const isApply=/Apply|LinkedIn|Referral|Application|pipeline|recruiter/i.test(title);
+  const isDesign=/Design |design round|system design|whiteboard/i.test(title);
+  const isMeta=/Meta AI|bug-hunt|Bug-hunt|narrate|AI-enabled/i.test(title);
+  const isCareer=/resume|STAR|Behavioral|negotiation|levels\.fyi|offer|onboard/i.test(title);
+
+  let learn=[],work=[],prac=[];
+  if(isMock){
+    learn=["Quiet 60 min block. No notes during the mock.","Solo: read problem → 25 min timer → talk aloud while coding.","With friend/pramp: interviewer + candidate, then swap.","Log what felt slow, which API you forgot, communication gaps."];
+    work=["VS Code: create MockNotes.md with date + loop type.","Timer: Clarify → Brute → Bottleneck → Optimize → Code → Test.","After: write 3 fixes (speed, bug, communication) into MockNotes."];
+    prac=[{txt:'Treat the mock itself as practice today.',url:null},{txt:'If time left: 1 timed medium from starred list.',url:'https://leetcode.com/problemset/'}];
+  } else if(isReview){
+    learn=["Open only cheatsheet.md + patterns.md — no new videos.","Re-read last 6 days of notes; star anything still fuzzy.","Gate: could you teach this week’s pattern in 2 min?"];
+    work=["Set 60 min timer. Re-solve starred/weakest on paper first.","Only open VS Code for clean final versions of flubs.","Update patterns.md: rewrite this week’s templates from memory."];
+    prac=[{txt:'Closed-book re-solves count as practice for review days.',url:null}];
+  } else if(isApply){
+    learn=["Execution day, not study day.","Block 90 min for applications/outreach.","Keep 30–45 min for 1–2 light problems to hold the streak."];
+    work=["Customize blurbs per company — no mass copy-paste.","Send outreach; log each send in your spreadsheet.","Open DSA_Journey and do 1 easy + 1 medium to stay warm."];
+    prac=[{txt:'1 easy + 1 medium to keep the chain alive.',url:'https://leetcode.com/problemset/'}];
+  } else if(isDesign){
+    learn=["Watch 1 short design video (link below) — 20 min max.","Read a short summary of the system (entities, APIs, bottlenecks).","Do NOT rabbit-hole — capture trade-offs only."];
+    work=["VS Code: DesignNotes.md — Requirements · API · Data · Bottlenecks · Trade-offs.","45 min writing (not reading) one full design for the topic.","Self-grade: scaling? cache? failure mode?"];
+    prac=[{txt:'Optional: 1 medium related to the system’s core data structure.',url:'https://leetcode.com/problemset/'}];
+  } else if(isMeta){
+    learn=["Meta AI-round: narrate interpretation BEFORE coding.","After any auto-complete, pause ≥1 min — read every line.","Bug-hunt: sit with the bug first; only then run to confirm."];
+    work=["VS Code: open the target problem file in DSA_Journey.","Paper: approach + edge cases, then type.","Practice out loud like a Meta AI-enabled loop."];
+    prac=lcs.length?lcs.map(id=>({txt:'LeetCode #'+id+' — paper → Java → submit',url:'https://leetcode.com/problemset/?search='+id})):[{txt:'Open starred list for this topic.',url:'https://leetcode.com/problemset/'}];
+  } else if(isCareer){
+    learn=["Read in-page guidance + any checklist.","Draft the artifact (STAR, resume, script) in a real file.","Would a stranger get this in 30 seconds?"];
+    work=["VS Code: update the real draft file.","Keep it short, quantified, specific.","Rehearse aloud once before marking done."];
+    prac=[{txt:'1 light problem if you have time left.',url:'https://leetcode.com/problemset/'}];
+  } else {
+    learn=["YouTube link below — watch 1 full explainer (20–40 min).","Write every term + idea into cheatsheet.md while watching.","Pause and re-explain out loud with the video closed."];
+    work=["VS Code → ~/DSA_Journey. File: W##_Topic.java.","Paper first: approach (2–4 lines) + edge cases.","Type in Java; run sample cases via Code Runner before submit."];
+    prac=lcs.length?lcs.map(id=>({txt:'LeetCode #'+id+' — paper first, then Java, then submit',url:'https://leetcode.com/problemset/?search='+id}))
+      :[{txt:'Open LC / starred list for this topic — solve in hour budget.',url:'https://leetcode.com/problemset/'},{txt:'Medium >25 min → read editorial, re-code from blank tomorrow (gate).',url:null}];
+  }
+  const rev=["Tick every box; hit Mark day done (grows streak).","cheatsheet.md: +3 lines (pattern, edge cases, Java API you forgot).","Solved LCs → starred list, difficulty 1–5, revisit date (+2 weeks)."];
+  return {learn,work,prac,rev,lcs,yt:ytQuery(title)};
+}
+function renderSteps(blockKey, items){
+  return items.map((item,i)=>{
+    const sk=blockKey+'|'+i;
+    const on=!!S.steps[sk]?.v;
+    let inner;
+    if(item&&item.url){
+      inner='<span class="stx">'+item.txt+' <a href="'+item.url+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">open ↗</a></span>';
+    } else {
+      inner='<span class="stx">'+(item&&item.txt?item.txt:item)+'</span>';
+    }
+    return '<div class="step '+(on?'done':'')+'" onclick="tick(\''+esc(sk)+'\')"><span class="ck">'+(on?'✓':'')+'</span>'+inner+'</div>';
+  }).join('');
+}
+function esc(s){return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'")}
+function dayDetailHTML(title, wkTitle, mo, key){
+  const d=dayDetail(title);
+  const yt='https://www.youtube.com/results?search_query='+d.yt;
+  const q=decodeURIComponent(d.yt).replace(/\+/g,' ');
+  return `
+    <div class="dblock">
+      <div class="dblock-h"><span class="dot" style="background:var(--acc)"></span>1 · Learn</div>
+      <div class="dblock-b">
+        <a class="rlink yt" href="${yt}" target="_blank" rel="noopener">▶ YouTube: ${q.length>48?q.slice(0,48)+'…':q}</a>
+        ${renderSteps(key+'.L', d.learn)}
+      </div>
+    </div>
+    <div class="dblock">
+      <div class="dblock-h"><span class="dot" style="background:#7c3aed"></span>2 · Code / Work (VS Code)</div>
+      <div class="dblock-b">
+        <a class="rlink vs" href="vscode://file/Users/nngraphics/DSA_Journey">Open ~/DSA_Journey</a>
+        ${renderSteps(key+'.W', d.work)}
+      </div>
+    </div>
+    <div class="dblock">
+      <div class="dblock-h"><span class="dot" style="background:var(--orn)"></span>3 · Practice (LeetCode)</div>
+      <div class="dblock-b">
+        ${d.lcs.length?'<a class="rlink" href="https://leetcode.com/problemset/?search='+d.lcs[0]+'" target="_blank" rel="noopener">LeetCode #'+d.lcs.join(' #')+'</a>':''}
+        ${renderSteps(key+'.P', d.prac)}
+      </div>
+    </div>
+    <div class="dblock">
+      <div class="dblock-h"><span class="dot" style="background:var(--grn)"></span>4 · Review + Close</div>
+      <div class="dblock-b">${renderSteps(key+'.R', d.rev)}</div>
+    </div>
+    <div class="dayok">
+      <div class="q">✅ Is this day done?<small>${title}</small></div>
+      <button class="dbtn ${S.steps[key]?.ok?'on':''}" onclick="event.stopPropagation();toggleDay('${key}')">${S.steps[key]?.ok?'✓ Completed':'Mark day done'}</button>
+    </div>`;
+}
+
+/* ═══ TOGGLES ═══ */
+function tick(key){
+  if(!S.steps[key])S.steps[key]={};
+  S.steps[key].v=!S.steps[key].v;
+  if(S.steps[key].v)markActive(); else save();
+}
+function toggleDay(key){
+  if(!S.steps[key])S.steps[key]={};
+  S.steps[key].ok=!S.steps[key].ok;
+  if(S.steps[key].ok){S.steps[key].v=true;markActive();} else save();
+}
+function toggleM(el){el.classList.toggle('open')}
+function toggleW(el){el.classList.toggle('open')}
+function toggleD(el){el.classList.toggle('open')}
+function openFirstWeek(container){
+  const first=container&&container.querySelector('.wcard');
+  if(first)first.classList.add('open');
+}
+
+/* ═══ PROGRESS ═══ */
+function monthStats(MO){
+  let t=0,d=0;
+  MO.weeks.forEach(wk=>wk.days.forEach((_,i)=>{
+    t++;const k='w'+wk.w+'d'+i;if(S.steps[k]?.ok||S.steps[k]?.v)d++;
+  }));
+  return {t,d,pct:Math.round(d/t*100)};
+}
+function weekStats(wk){
+  let t=0,d=0;
+  wk.days.forEach((_,i)=>{
+    t++;const k='w'+wk.w+'d'+i;if(S.steps[k]?.ok||S.steps[k]?.v)d++;
+  });
+  return {t,d};
+}
+function totals(){
+  let t=0,d=0;
+  MONTHS.forEach(MO=>{const s=monthStats(MO);t+=s.t;d+=s.d});
+  return {t,d,pct:Math.round(d/t*100)};
+}
+function currentMonth(){
+  for(const MO of MONTHS){const s=monthStats(MO);if(s.d<s.t)return MO}
+  return MONTHS[MONTHS.length-1];
+}
+
+/* ═══ OVERVIEW ═══ */
+function renderOv(){
+  let h='';
+  MONTHS.forEach(MO=>{
+    const s=monthStats(MO);
+    h+=`<div class="ovtile" onclick="go('yr');setTimeout(()=>{const e=document.getElementById('mo-${MO.m}');if(e){e.classList.add('open');e.scrollIntoView({behavior:'smooth',block:'start'})}},60)">
+      <div class="n">Month ${MO.m}</div>
+      <div class="t">${MO.n}</div>
+      <div class="s">${s.d}/${s.t} days · ${s.pct}%</div>
+      <div class="pbar"><i style="width:${s.pct}%"></i></div>
+    </div>`;
+  });
+  document.getElementById('ovGrid').innerHTML=h;
+}
+function renderProg(){
+  const {t,d,pct}=totals();
+  document.getElementById('ovPct').textContent=pct+'%';
+  document.getElementById('ovBar').style.width=pct+'%';
+  document.getElementById('hDone').textContent=d;
+  document.getElementById('hDays').textContent=d+'/'+t;
+  let h='';
+  MONTHS.forEach(MO=>{
+    const s=monthStats(MO);
+    h+=`<div class="mtile" onclick="go('yr');setTimeout(()=>{const e=document.getElementById('mo-${MO.m}');if(e){e.classList.add('open');e.scrollIntoView({behavior:'smooth',block:'start'})}},60)">
+      <div class="mt-n">M${MO.m}</div><div class="mt-p">${s.pct}%</div>
+      <div class="pbar"><i style="width:${s.pct}%"></i></div></div>`;
+  });
+  document.getElementById('mGrid').innerHTML=h;
+}
+
+/* ═══ 12 MONTHS PANEL ═══ */
+function renderMonths(){
+  const cur=currentMonth();
+  let h='';
+  MONTHS.forEach(MO=>{
+    const s=monthStats(MO);
+    const open=MO.m===cur.m?' open':'';
+    h+=`<div class="mcard${open}" id="mo-${MO.m}">
+      <div class="mcard-top" onclick="toggleM(this.parentElement)">
+        <div class="mcard-badge">M${MO.m}</div>
+        <div class="mcard-info">
+          <h2>${MO.n}</h2>
+          <div class="theme">${MO.theme}</div>
+        </div>
+        <div class="mcard-stat"><b>${s.pct}%</b>${s.d}/${s.t} days</div>
+      </div>
+      <div class="mcard-bar"><div class="pbar"><i style="width:${s.pct}%"></i></div></div>
+      <div class="mweeks">`;
+    MO.weeks.forEach((wk,wi)=>{
+      const ws=weekStats(wk);
+      const wOpen=(MO.m===cur.m&&wi===0)?' open':'';
+      h+=`<div class="wcard${wOpen}" id="wk-${wk.w}">
+        <div class="whead" onclick="toggleW(this.parentElement)">
+          <div class="wbadge">W${wk.w}</div>
+          <div class="winfo"><div class="wt">${wk.t}</div><div class="ws">${ws.d}/${ws.t} done · click for daily plan + buttons</div></div>
+          <button class="wbtn" type="button" onclick="event.stopPropagation();toggleW(this.parentElement.parentElement)">Open ▾</button>
+        </div>
+        <div class="wdays">`;
+      wk.days.forEach((day,i)=>{
+        const key='w'+wk.w+'d'+i;
+        const t=typeof day==='string'?day:day.t;
+        const on=!!S.steps[key]?.v;
+        const dayDone=S.steps[key]?.ok;
+        h+=`<div class="drow" id="day-${key}">
+          <div class="dhead" onclick="toggleD(this.parentElement)">
+            <div class="cbx ${on?'on':''}" onclick="event.stopPropagation();tick('${key}')"></div>
+            <div class="dtitle">${t}</div>
+            <div class="dsub">Day ${i+1}/7</div>
+            <button class="dbtn ${dayDone?'on':''}" type="button" onclick="event.stopPropagation();toggleDay('${key}')">${dayDone?'✓ Done':'Mark done'}</button>
+            <span style="font-size:.65rem;color:var(--ink3)">▾</span>
+          </div>
+          <div class="ddetail">${dayDetailHTML(t, wk.t, MO.m, key)}</div>
+        </div>`;
+      });
+      h+=`</div></div>`;
+    });
+    h+=`</div></div>`;
+  });
+  document.getElementById('p-yr').innerHTML=h;
+}
+
+/* ═══ THIS MONTH ═══ */
+function renderCur(){
+  const MO=currentMonth();
+  const s=monthStats(MO);
+  let h=`<div class="mcard open" style="border-color:var(--acc-line)">
+    <div class="mcard-top" onclick="toggleM(this.parentElement)">
+      <div class="mcard-badge" style="background:var(--orn-bg);color:var(--orn);border-color:#f5d9a9">NOW</div>
+      <div class="mcard-info">
+        <h2>Month ${MO.m} — ${MO.n}</h2>
+        <div class="theme">${MO.theme}</div>
+      </div>
+      <div class="mcard-stat"><b>${s.pct}%</b>${s.d}/${s.t} days</div>
+    </div>
+    <div class="mcard-bar"><div class="pbar"><i style="width:${s.pct}%"></i></div></div>
+    <div class="mweeks">`;
+  MO.weeks.forEach((wk,wi)=>{
+    const ws=weekStats(wk);
+    const wOpen=wi===0?' open':'';
+    h+=`<div class="wcard${wOpen}">
+      <div class="whead" onclick="toggleW(this.parentElement)">
+        <div class="wbadge">W${wk.w}</div>
+        <div class="winfo"><div class="wt">${wk.t}</div><div class="ws">${ws.d}/${ws.t} done · click for daily plan + buttons</div></div>
+        <button class="wbtn" type="button" onclick="event.stopPropagation();toggleW(this.parentElement.parentElement)">Open ▾</button>
+      </div>
+      <div class="wdays">`;
+    wk.days.forEach((day,i)=>{
+      const key='w'+wk.w+'d'+i;
+      const t=typeof day==='string'?day:day.t;
+      const on=!!S.steps[key]?.v;
+      const dayDone=S.steps[key]?.ok;
+      h+=`<div class="drow">
+        <div class="dhead" onclick="toggleD(this.parentElement)">
+          <div class="cbx ${on?'on':''}" onclick="event.stopPropagation();tick('${key}')"></div>
+          <div class="dtitle">${t}</div>
+          <button class="dbtn ${dayDone?'on':''}" type="button" onclick="event.stopPropagation();toggleDay('${key}')">${dayDone?'✓ Done':'Mark done'}</button>
+          <span style="font-size:.65rem;color:var(--ink3)">▾</span>
+        </div>
+        <div class="ddetail">${dayDetailHTML(t, wk.t, MO.m, key)}</div>
+      </div>`;
+    });
+    h+=`</div></div>`;
+  });
+  h+=`</div></div>
+    <div class="mcard" style="text-align:center">
+      <button class="wbtn on" onclick="go('yr')">See full 12-month plan →</button>
+    </div>`;
+  document.getElementById('p-cur').innerHTML=h;
+}
+
+/* ═══ STREAK PANEL ═══ */
+function renderStreakPanel(){
+  const dates=Object.keys(S.active).sort().reverse().slice(0,60);
+  let h=`<div class="mcard">
+    <h2 style="font:700 1.1rem/1 'Fraunces',serif;margin-bottom:.35rem">🔥 Streak log</h2>
+    <p style="font-size:.85rem;color:var(--ink2);margin-bottom:.9rem">Every day you tick anything, your streak grows. Keep the chain alive.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.5rem">`;
+  if(!dates.length)h+='<div style="color:var(--ink3);font-size:.85rem;grid-column:1/-1">No active days yet — open 12 Months → tick your first task.</div>';
+  dates.forEach(d=>{
+    h+=`<div style="background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:.55rem .7rem;font:600 .75rem/1.3 'JetBrains Mono'">${d}<div style="font:400 .65rem/1 'Source Sans 3';color:var(--ink3);margin-top:.15rem">${S.done[d]?'Completed ✓':'Active'}</div></div>`;
+  });
+  h+='</div></div>';
+  document.getElementById('p-streak').innerHTML=h;
+}
+
+/* ═══ REFRESH ═══ */
+function refresh(){
+  streakStats();buildHeatmap();renderOv();renderProg();
+  const on=document.querySelector('.panel.on');
+  if(!on)return;
+  const id=on.id.replace('p-','');
+  if(id==='yr')renderMonths();
+  else if(id==='cur')renderCur();
+  else if(id==='streak')renderStreakPanel();
+}
+
+/* ═══ INIT ═══ */
+load();refresh();
+</script>
+</body>
+</html>

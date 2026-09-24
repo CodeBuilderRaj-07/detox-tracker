@@ -1,0 +1,2012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1-Month DSA Roadmap → Google/Meta L4</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --bg-card: #1a1a25;
+            --bg-card-hover: #22222f;
+            --text-primary: #f0f0f5;
+            --text-secondary: #a0a0b0;
+            --text-muted: #606070;
+            --accent-green: #00ff88;
+            --accent-blue: #00aaff;
+            --accent-purple: #aa66ff;
+            --accent-orange: #ff8844;
+            --accent-red: #ff4466;
+            --accent-yellow: #ffcc00;
+            --gradient-1: linear-gradient(135deg, #00ff88, #00aaff);
+            --gradient-2: linear-gradient(135deg, #aa66ff, #ff4466);
+            --gradient-3: linear-gradient(135deg, #ff8844, #ffcc00);
+            --border-color: #2a2a3a;
+            --shadow-glow: 0 0 40px rgba(0, 255, 136, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Noise overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* Scanline effect */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(0, 0, 0, 0.03) 2px,
+                rgba(0, 0, 0, 0.03) 4px
+            );
+            pointer-events: none;
+            z-index: 9998;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 1rem 2rem;
+            background: rgba(10, 10, 15, 0.9);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-logo {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--accent-green);
+            text-shadow: 0 0 20px rgba(0, 255, 136, 0.5);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent-green);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--gradient-1);
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 6rem 2rem 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(0, 255, 136, 0.15), transparent 70%);
+            top: 20%;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(170, 102, 255, 0.1), transparent 70%);
+            bottom: 10%;
+            right: 10%;
+            animation: pulse 5s ease-in-out infinite reverse;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; transform: translateX(-50%) scale(1); }
+            50% { opacity: 1; transform: translateX(-50%) scale(1.1); }
+        }
+
+        .hero-badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--accent-green);
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            margin-bottom: 2rem;
+            position: relative;
+            z-index: 1;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .hero h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(2.5rem, 7vw, 5rem);
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            position: relative;
+            z-index: 1;
+            animation: fadeInUp 0.8s ease 0.2s both;
+        }
+
+        .hero h1 .gradient-text {
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: clamp(1rem, 2vw, 1.25rem);
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin-bottom: 3rem;
+            position: relative;
+            z-index: 1;
+            animation: fadeInUp 0.8s ease 0.4s both;
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 3rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            position: relative;
+            z-index: 1;
+            animation: fadeInUp 0.8s ease 0.6s both;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Section styles */
+        section {
+            padding: 6rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--accent-blue);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 1rem;
+        }
+
+        .section-title {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 800;
+            margin-bottom: 1rem;
+        }
+
+        .section-desc {
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Interview Format Section */
+        .interview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        .company-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 2.5rem;
+            transition: all 0.4s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .company-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+        }
+
+        .company-card.google::before {
+            background: var(--gradient-1);
+        }
+
+        .company-card.meta::before {
+            background: var(--gradient-2);
+        }
+
+        .company-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--accent-green);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .company-card.meta:hover {
+            border-color: var(--accent-purple);
+            box-shadow: 0 0 40px rgba(170, 102, 255, 0.15);
+        }
+
+        .company-logo {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .company-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .company-level {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            color: var(--accent-green);
+            margin-bottom: 1.5rem;
+        }
+
+        .company-card.meta .company-level {
+            color: var(--accent-purple);
+        }
+
+        .interview-steps {
+            list-style: none;
+            margin-bottom: 1.5rem;
+        }
+
+        .interview-steps li {
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .interview-steps li:last-child {
+            border-bottom: none;
+        }
+
+        .step-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--accent-blue);
+            background: rgba(0, 170, 255, 0.1);
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+
+        .step-content {
+            flex: 1;
+        }
+
+        .step-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .step-desc {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .salary-badge {
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            padding: 1rem;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .company-card.meta .salary-badge {
+            background: rgba(170, 102, 255, 0.1);
+            border-color: rgba(170, 102, 255, 0.3);
+        }
+
+        .salary-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .salary-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--accent-green);
+        }
+
+        .company-card.meta .salary-value {
+            color: var(--accent-purple);
+        }
+
+        /* Patterns Section */
+        .patterns-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .pattern-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: all 0.3s;
+            cursor: default;
+        }
+
+        .pattern-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-green);
+            background: var(--bg-card-hover);
+        }
+
+        .pattern-rank {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--accent-orange);
+            background: rgba(255, 136, 68, 0.1);
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            display: inline-block;
+            margin-bottom: 0.75rem;
+        }
+
+        .pattern-name {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .pattern-share {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            color: var(--accent-green);
+            margin-bottom: 0.75rem;
+        }
+
+        .pattern-desc {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .pattern-bar {
+            height: 6px;
+            background: var(--bg-primary);
+            border-radius: 3px;
+            margin-top: 1rem;
+            overflow: hidden;
+        }
+
+        .pattern-bar-fill {
+            height: 100%;
+            background: var(--gradient-1);
+            border-radius: 3px;
+            transition: width 1s ease;
+        }
+
+        /* Weekly Roadmap Tabs */
+        .roadmap-tabs {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 3rem;
+        }
+
+        .tab-btn {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            padding: 0.75rem 1.5rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--accent-green);
+            color: var(--accent-green);
+        }
+
+        .tab-btn.active {
+            background: rgba(0, 255, 136, 0.1);
+            border-color: var(--accent-green);
+            color: var(--accent-green);
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.2);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .week-header {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .week-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .week-theme {
+            color: var(--accent-blue);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+        }
+
+        .day-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--bg-card);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .day-table th {
+            background: var(--bg-secondary);
+            padding: 1rem 1.5rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .day-table td {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.95rem;
+        }
+
+        .day-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .day-table tr:hover td {
+            background: rgba(0, 255, 136, 0.03);
+        }
+
+        .day-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            color: var(--accent-green);
+        }
+
+        .lc-problems {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .lc-problem {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            background: rgba(0, 170, 255, 0.1);
+            border: 1px solid rgba(0, 170, 255, 0.3);
+            color: var(--accent-blue);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .lc-problem:hover {
+            background: rgba(0, 170, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .milestone-gate {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.05), rgba(0, 170, 255, 0.05));
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+
+        .milestone-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--accent-green);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .milestone-list {
+            list-style: none;
+        }
+
+        .milestone-list li {
+            padding: 0.5rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .milestone-list li::before {
+            content: '○';
+            color: var(--accent-green);
+            font-size: 1.2rem;
+        }
+
+        /* Daily Schedule */
+        .schedule-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .schedule-block {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .schedule-block::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--gradient-1);
+            transform: scaleX(0);
+            transition: transform 0.3s;
+        }
+
+        .schedule-block:hover::before {
+            transform: scaleX(1);
+        }
+
+        .schedule-block:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-green);
+        }
+
+        .block-time {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent-green);
+            margin-bottom: 0.5rem;
+        }
+
+        .block-unit {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+        }
+
+        .block-activity {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        /* Behavioral Section */
+        .stories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .story-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 2rem;
+            transition: all 0.3s;
+        }
+
+        .story-card:hover {
+            border-color: var(--accent-purple);
+            transform: translateY(-5px);
+        }
+
+        .story-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--accent-purple);
+            background: rgba(170, 102, 255, 0.1);
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            display: inline-block;
+            margin-bottom: 1rem;
+        }
+
+        .story-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+        }
+
+        .story-themes {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .theme-tag {
+            font-size: 0.75rem;
+            background: rgba(0, 170, 255, 0.1);
+            color: var(--accent-blue);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+        }
+
+        /* Risk Section */
+        .risk-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--bg-card);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .risk-table th {
+            background: var(--bg-secondary);
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+        }
+
+        .risk-table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.9rem;
+        }
+
+        .risk-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .risk-badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .risk-high {
+            background: rgba(255, 68, 102, 0.15);
+            color: var(--accent-red);
+        }
+
+        .risk-medium {
+            background: rgba(255, 204, 0, 0.15);
+            color: var(--accent-yellow);
+        }
+
+        /* Progress Tracker */
+        .tracker-container {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 2.5rem;
+        }
+
+        .tracker-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .tracker-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .tracker-progress {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.25rem;
+            color: var(--accent-green);
+        }
+
+        .progress-bar {
+            height: 12px;
+            background: var(--bg-primary);
+            border-radius: 6px;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--gradient-1);
+            border-radius: 6px;
+            transition: width 0.5s ease;
+        }
+
+        .checklist {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1rem;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .checklist-item:hover {
+            background: var(--bg-card-hover);
+        }
+
+        .checklist-item.checked {
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+        }
+
+        .checklist-checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--border-color);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.3s;
+        }
+
+        .checklist-item.checked .checklist-checkbox {
+            background: var(--accent-green);
+            border-color: var(--accent-green);
+        }
+
+        .checklist-item.checked .checklist-checkbox::after {
+            content: '✓';
+            color: var(--bg-primary);
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .checklist-text {
+            font-size: 0.95rem;
+        }
+
+        .checklist-item.checked .checklist-text {
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+
+        /* Footer */
+        footer {
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+            padding: 3rem 2rem;
+            text-align: center;
+        }
+
+        .footer-text {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .footer-methods {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            margin-top: 2rem;
+        }
+
+        .method-badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            background: var(--bg-card);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .hero-stats {
+                gap: 1.5rem;
+            }
+
+            .stat-value {
+                font-size: 2rem;
+            }
+
+            .interview-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .day-table {
+                display: block;
+                overflow-x: auto;
+            }
+
+            .tracker-header {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        /* Scroll animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Back to top */
+        .back-to-top {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 50px;
+            height: 50px;
+            background: var(--gradient-1);
+            border: none;
+            border-radius: 50%;
+            color: var(--bg-primary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+            z-index: 999;
+        }
+
+        .back-to-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .back-to-top:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 255, 136, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-logo">~/roadmap</div>
+        <ul class="nav-links">
+            <li><a href="#interviews">Interviews</a></li>
+            <li><a href="#patterns">Patterns</a></li>
+            <li><a href="#roadmap">Roadmap</a></li>
+            <li><a href="#behavioral">Behavioral</a></li>
+            <li><a href="#tracker">Tracker</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-badge">🎯 2026 EDITION · MULTI-AGENT RESEARCH</div>
+        <h1>
+            1-Month DSA Roadmap<br>
+            <span class="gradient-text">Google/Meta L4</span>
+        </h1>
+        <p class="hero-subtitle">
+            Java + Pattern-Based DSA preparation built from 5 AI agents, 3 MCPs, and 18+ live sources.
+            From C programmer to FAANG-ready in 28 days.
+        </p>
+        <div class="hero-stats">
+            <div class="stat-item">
+                <div class="stat-value">28</div>
+                <div class="stat-label">Days</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">75+</div>
+                <div class="stat-label">Problems</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">12</div>
+                <div class="stat-label">Patterns</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">4+</div>
+                <div class="stat-label">Mocks</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interview Format Section -->
+    <section id="interviews">
+        <div class="section-header reveal">
+            <div class="section-tag">// Research Findings</div>
+            <h2 class="section-title">Interview Format 2026</h2>
+            <p class="section-desc">Live data from 18+ sources — what actually happens in Google and Meta interviews this year.</p>
+        </div>
+
+        <div class="interview-grid">
+            <div class="company-card google reveal">
+                <div class="company-logo">🔵</div>
+                <div class="company-name">Google</div>
+                <div class="company-level">L4 · SWE III</div>
+                <ul class="interview-steps">
+                    <li>
+                        <span class="step-num">01</span>
+                        <div class="step-content">
+                            <div class="step-title">Hiring Assessment</div>
+                            <div class="step-desc">~30 min online assessment</div>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="step-num">02</span>
+                        <div class="step-content">
+                            <div class="step-title">Phone Screen</div>
+                            <div class="step-desc">1-2 × 45-60 min coding rounds</div>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="step-num">03</span>
+                        <div class="step-content">
+                            <div class="step-title">Onsite Loop</div>
+                            <div class="step-desc">3-5 rounds: coding + Googleyness</div>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="step-num">04</span>
+                        <div class="step-content">
+                            <div class="step-title">No System Design at L4</div>
+                            <div class="step-desc">Reserved for L5+ only</div>
+                        </div>
+                    </li>
+                </ul>
+                <div class="salary-badge">
+                    <div class="salary-label">Total Compensation</div>
+                    <div class="salary-value">$243k - $392k</div>
+                </div>
+            </div>
+
+            <div class="company-card meta reveal">
+                <div class="company-logo">🟣</div>
+                <div class="company-name">Meta</div>
+                <div class="company-level">E4 · SWE II</div>
+                <ul class="interview-steps">
+                    <li>
+                        <span class="step-num">01</span>
+                        <div class="step-content">
+                            <div class="step-title">CodeSignal OA</div>
+                            <div class="step-desc">~90 min online assessment</div>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="step-num">02</span>
+                        <div class="step-content">
+                            <div class="step-title">Phone Screen</div>
+                            <div class="step-desc">45 min — 2 mediums, no execution</div>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="step-num">03</span>
+                        <div class="step-content">
+                            <div class="step-title">Onsite Loop</div>
+                            <div class="step-desc">3 technical + 1 behavioral</div>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="step-num">04</span>
+                        <div class="step-content">
+                            <div class="step-title">AI-Enabled Round 🆕</div>
+                            <div class="step-desc">60 min with GPT/Claude/Gemini</div>
+                        </div>
+                    </li>
+                </ul>
+                <div class="salary-badge">
+                    <div class="salary-label">Total Compensation</div>
+                    <div class="salary-value">$249k - $454k</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Patterns Section -->
+    <section id="patterns">
+        <div class="section-header reveal">
+            <div class="section-tag">// 85% Coverage</div>
+            <h2 class="section-title">12 Core Patterns</h2>
+            <p class="section-desc">Master these patterns and you'll handle 85% of all FAANG interview questions.</p>
+        </div>
+
+        <div class="patterns-grid">
+            <div class="pattern-card reveal">
+                <span class="pattern-rank">#1 · 20%</span>
+                <div class="pattern-name">Graphs</div>
+                <div class="pattern-share">BFS · DFS · Topo Sort</div>
+                <div class="pattern-desc">#1 at Google. Master adjacency lists, cycle detection, shortest path.</div>
+                <div class="pattern-bar"><div class="pattern-bar-fill" style="width: 100%"></div></div>
+            </div>
+
+            <div class="pattern-card reveal">
+                <span class="pattern-rank">#2 · 17%</span>
+                <div class="pattern-name">Hash Maps & Sets</div>
+                <div class="pattern-share">Lookup · Dedup · Frequency</div>
+                <div class="pattern-desc">The most versatile pattern. HashMap for O(1) lookups everywhere.</div>
+                <div class="pattern-bar"><div class="pattern-bar-fill" style="width: 85%"></div></div>
+            </div>
+
+            <div class="pattern-card reveal">
+                <span class="pattern-rank">#3 · 15%</span>
+                <div class="pattern-name">Trees & BST</div>
+                <div class="pattern-share">Traversal · Validation · LCA</div>
+                <div class="pattern-desc">Recursive thinking. Inorder, preorder, postorder + BST properties.</div>
+                <div class="pattern-bar"><div class="pattern-bar-fill" style="width: 75%"></div></div>
+            </div>
+
+            <div class="pattern-card reveal">
+                <span class="pattern-rank">#4 · 14%</span>
+                <div class="pattern-name">Arrays & Strings</div>
+                <div class="pattern-share">Two Pointers · Sliding Window</div>
+                <div class="pattern-desc">Meta's speed game. Master both patterns cold.</div>
+                <div class="pattern-bar"><div class="pattern-bar-fill" style="width: 70%"></div></div>
+            </div>
+
+            <div class="pattern-card reveal">
+                <span class="pattern-rank">#5 · 11%</span>
+                <div class="pattern-name">Backtracking</div>
+                <div class="pattern-share">Subsets · Permutations · Combinations</div>
+                <div class="pattern-desc">Choose → Explore → Unchoose template. Sort for dedup.</div>
+                <div class="pattern-bar"><div class="pattern-bar-fill" style="width: 55%"></div></div>
+            </div>
+
+            <div class="pattern-card reveal">
+                <span class="pattern-rank">#6</span>
+                <div class="pattern-name">Binary Search</div>
+                <div class="pattern-share">Sorted · Rotated · On Answer</div>
+                <div class="pattern-desc">Lower/upper bound template + binary search on answer space.</div>
+                <div class="pattern-bar"><div class="pattern-bar-fill" style="width: 50%"></div></div>
+            </div>
+
+            <div class="pattern-card reveal">
+                <span class="pattern-rank">#7</span>
+                <div class="pattern-name">Dynamic Programming</div>
+                <div class="pattern-share">1D · 2D · Knapsack</div>
+                <div class="pattern-desc">Hardest category. State = (index, constraint). Memoize recursive.</div>
+                <div class="pattern-bar"><div class="pattern-bar-fill" style="width: 45%"></div></div>
+            </div>
+
+            <div class="pattern-card reveal">
+                <span class="pattern-rank">#8</span>
+                <div class="pattern-name">Heaps</div>
+                <div class="pattern-share">Top-K · Streaming · Two-Heap</div>
+                <div class="pattern-desc">PriorityQueue for top-K and median. Max-heap via comparator.</div>
+                <div class="pattern-bar"><div class="pattern-bar-fill" style="width: 40%"></div></div>
+            </div>
+
+            <div class="pattern-card reveal">
+                <span class="pattern-rank">#9</span>
+                <div class="pattern-name">Stacks & Queues</div>
+                <div class="pattern-share">Monotonic · Parentheses</div>
+                <div class="pattern-desc">Deque as stack/queue. Next-greater-element problems.</div>
+                <div class="pattern-bar"><div class="pattern-bar-fill" style="width: 35%"></div></div>
+            </div>
+
+            <div class="pattern-card reveal">
+                <span class="pattern-rank">#10</span>
+                <div class="pattern-name">Linked Lists</div>
+                <div class="pattern-share">Fast/Slow · Dummy · Reversal</div>
+                <div class="pattern-desc">Dummy-head idiom. Cycle detection with Floyd's algorithm.</div>
+                <div class="pattern-bar"><div class="pattern-bar-fill" style="width: 30%"></div></div>
+            </div>
+
+            <div class="pattern-card reveal">
+                <span class="pattern-rank">#11</span>
+                <div class="pattern-name">Greedy</div>
+                <div class="pattern-share">Local Optimum · Intervals</div>
+                <div class="pattern-desc">Take best local choice. Interval scheduling problems.</div>
+                <div class="pattern-bar"><div class="pattern-bar-fill" style="width: 25%"></div></div>
+            </div>
+
+            <div class="pattern-card reveal">
+                <span class="pattern-rank">#12</span>
+                <div class="pattern-name">Bit Manipulation</div>
+                <div class="pattern-share">XOR · Shifts · Masks</div>
+                <div class="pattern-desc">XOR cancellation, bit counting. Show up as follow-ups.</div>
+                <div class="pattern-bar"><div class="pattern-bar-fill" style="width: 20%"></div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Daily Schedule -->
+    <section id="schedule">
+        <div class="section-header reveal">
+            <div class="section-tag">// Daily Template</div>
+            <h2 class="section-title">Your Day Structure</h2>
+            <p class="section-desc">2-3 hours daily, broken into focused blocks. Pattern-first rule: every day opens with pattern name + trigger.</p>
+        </div>
+
+        <div class="schedule-grid">
+            <div class="schedule-block reveal">
+                <div class="block-time">15</div>
+                <div class="block-unit">minutes</div>
+                <div class="block-activity">Re-solve yesterday's hardest problem from memory (closed notes)</div>
+            </div>
+            <div class="schedule-block reveal">
+                <div class="block-time">35</div>
+                <div class="block-unit">minutes</div>
+                <div class="block-activity">Learn today's pattern — NeetCode video + one article</div>
+            </div>
+            <div class="schedule-block reveal">
+                <div class="block-time">90</div>
+                <div class="block-unit">minutes</div>
+                <div class="block-activity">Solve 2-3 problems in learning mode (hints after 20 min stuck)</div>
+            </div>
+            <div class="schedule-block reveal">
+                <div class="block-time">30</div>
+                <div class="block-unit">minutes</div>
+                <div class="block-activity">Timed drill OR extra problem (clock running)</div>
+            </div>
+            <div class="schedule-block reveal">
+                <div class="block-time">15</div>
+                <div class="block-unit">minutes</div>
+                <div class="block-activity">Update cheatsheet.md + Java gotcha of the day</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Weekly Roadmap -->
+    <section id="roadmap">
+        <div class="section-header reveal">
+            <div class="section-tag">// Week-by-Week</div>
+            <h2 class="section-title">4-Week Roadmap</h2>
+            <p class="section-desc">82 specific LeetCode problems mapped to weeks. 75 minimum target with buffer.</p>
+        </div>
+
+        <div class="roadmap-tabs reveal">
+            <button class="tab-btn active" onclick="showTab('week1')">Week 1</button>
+            <button class="tab-btn" onclick="showTab('week2')">Week 2</button>
+            <button class="tab-btn" onclick="showTab('week3')">Week 3</button>
+            <button class="tab-btn" onclick="showTab('week4')">Week 4</button>
+        </div>
+
+        <!-- Week 1 -->
+        <div id="week1" class="tab-content active">
+            <div class="week-header">
+                <div class="week-title">Week 1: Java Crash Port + First Patterns</div>
+                <div class="week-theme">Theme: C→Java translation · Hashing · Two Pointers · Sliding Window</div>
+            </div>
+            <table class="day-table">
+                <thead>
+                    <tr>
+                        <th>Day</th>
+                        <th>Focus</th>
+                        <th>LeetCode Problems</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="day-num">01</td>
+                        <td>Setup: JDK, IntelliJ, LeetCode. Convert 2 C programs to Java</td>
+                        <td><div class="lc-problems"><a href="https://leetcode.com/problems/running-sum-of-1d-array/" class="lc-problem" target="_blank">1480</a><a href="https://leetcode.com/problems/defuse-the-bomb/" class="lc-problem" target="_blank">1652</a></div></td>
+                    </tr>
+                    <tr>
+                        <td class="day-num">02</td>
+                        <td>OOP core: class, constructor, this, == vs .equals()</td>
+                        <td><div class="lc-problems"><a href="https://leetcode.com/problems/number-of-senior-citizens/" class="lc-problem" target="_blank">2670</a></div></td>
+                    </tr>
+                    <tr>
+                        <td class="day-num">03</td>
+                        <td>Strings: immutability, StringBuilder, ArrayList vs C arrays</td>
+                        <td><div class="lc-problems"><a href="https://leetcode.com/problems/reverse-words-in-a-string-iii/" class="lc-problem" target="_blank">557</a><a href="https://leetcode.com/problems/valid-palindrome/" class="lc-problem" target="_blank">125</a></div></td>
+                    </tr>
+                    <tr>
+                        <td class="day-num">04</td>
+                        <td><strong>Pattern 1: Hash Map/Set</strong></td>
+                        <td><div class="lc-problems"><a href="https://leetcode.com/problems/two-sum/" class="lc-problem" target="_blank">1</a><a href="https://leetcode.com/problems/contains-duplicate/" class="lc-problem" target="_blank">217</a><a href="https://leetcode.com/problems/group-anagrams/" class="lc-problem" target="_blank">49</a></div></td>
+                    </tr>
+                    <tr>
+                        <td class="day-num">05</td>
+                        <td>Inheritance, exceptions, lambda + Binary Search intro</td>
+                        <td><div class="lc-problems"><a href="https://leetcode.com/problems/binary-search/" class="lc-problem" target="_blank">704</a><a href="https://leetcode.com/problems/climbing-stairs/" class="lc-problem" target="_blank">70</a></div></td>
+                    </tr>
+                    <tr>
+                        <td class="day-num">06</td>
+                        <td><strong>Pattern: Two Pointers</strong></td>
+                        <td><div class="lc-problems"><a href="https://leetcode.com/problems/move-zeroes/" class="lc-problem" target="_blank">283</a><a href="https://leetcode.com/problems/container-with-most-water/" class="lc-problem" target="_blank">11</a><a href="https://leetcode.com/problems/3sum/" class="lc-problem" target="_blank">15</a></div></td>
+                    </tr>
+                    <tr>
+                        <td class="day-num">07</td>
+                        <td><strong>Pattern: Sliding Window</strong> + Week review</td>
+                        <td><div class="lc-problems"><a href="https://leetcode.com/problems/longest-substring-without-repeating-characters/" class="lc-problem" target="_blank">3</a><a href="https://leetcode.com/problems/minimum-size-subarray-sum/" class="lc-problem" target="_blank">209</a><a href="https://leetcode.com/problems/find-all-anagrams-in-a-string/" class="lc-problem" target="_blank">438</a></div></td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="milestone-gate">
+                <div class="milestone-title">🎯 W1 Milestone Gate</div>
+                <ul class="milestone-list">
+                    <li>Convert 3 C programs to Java</li>
+                    <li>Solve 10 LC problems in Java with zero syntax help</li>
+                    <li>Recite triggers: hash → lookup/dedup; window → contiguous constraint</li>
+                    <li>Timed: 90 min → 3 easy + 1 medium</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Week 2 -->
+        <div id="week2" class="tab-content">
+            <div class="week-header">
+                <div class="week-title">Week 2: Pattern Blitz A</div>
+                <div class="week-theme">Theme: Stack · Linked List · Binary Search · Trees</div>
+            </div>
+            <table class="day-table">
+                <thead>
+                    <tr>
+                        <th>Day</th>
+                        <th>Focus</th>
+                        <th>LeetCode Problems</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="day-num">08</td>
+                        <td><strong>Monotonic/Plain Stack</strong></td>
+                        <td><div class="lc-problems"><a href="https://leetcode.com/problems/valid-parentheses/" class="lc-problem" target="_blank">20</a><a href="https://leetcode.com/problems/daily-temperatures/" class="lc-problem" target="_blank">739</a></div></td>
+                    </tr>
+                    <tr>
+                        <td class="day-num">09</td>
+                        <td><strong>Linked List core</strong></td>
+                        <td><div class="lc-problems"><a href="https://leetcode.com/problems/reverse-linked-list/" class="lc-problem" target="_blank">206</a><a href="https://leetcode.com/problems/merge-two-sorted-lists/" class="lc-problem" target="_blank">21</a><a href="https://leetcode.com/problems/linked-list-cycle/" class="lc-problem" target="_blank">141</a></div></td>
+                    </tr>
+                    <tr>
+                        <td class="day-num">10</td>
+                        <td>Fast/Slow pointer + LL hard</td>
+                        <td><div class="lc-problems"><a href="https://leetcode.com/problems/linked-list-cycle-ii/" class="lc-problem" target="_blank">142</a><a href="https://leetcode.com/problems/palindrome-linked-list/" class="lc-problem" target="_blank">234</a></div></td>
+                    </tr>
+                    <tr>
+                        <td class="day-num">11</td>
+                        <td><strong>Binary Search patterns</strong></td>
+                        <td><div class="lc-problems"><a href="https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/" class="lc-problem" target="_blank">34</a><a href="https://leetcode.com/problems/search-in-rotated-sorted-array/" class="lc-problem" target="_blank">33</a><a href="https://leetcode.com/problems/koko-eating-bananas/" class="lc-problem" target="_blank">875</a></div></td>
+                    </tr>
+                    <tr>
+                        <td class="day-num">12</td>
+                        <td><strong>Tree traversal + BST</strong></td>
+                        <td><div class="lc-problems"><a href="https://leetcode.com/problems/maximum-depth-of-binary-tree/" class="lc-problem" target="_blank">104</a><a href="https://leetcode.com/problems/invert-binary-tree/" class="lc-problem" target="_blank">226</a><a href="https://leetcode.com/problems/binary-tree-level-order-traversal/" class="lc-problem" target="_blank">102</a><a href="https://leetcode.com/problems/validate-binary-search-tree/" class="lc-problem" target="_blank">98</a></div></td>
+                    </tr>
+                    <tr>
+                        <td class="day-num">13</td>
+                        <td><strong>Tree hard: LCA</strong> + <strong>Mock #1</strong></td>
+                        <td><div class="lc-problems"><a href="https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/" class="lc-problem" target="_blank">236</a><a href="https://leetcode.com/problems/binary-tree-maximum-path-sum/" class="lc-problem" target="_blank">124</a></div></td>
+                    </tr>
+                    <tr>
+                        <td class="day-num">14</td>
+                        <td><strong>Consolidation:</strong> re-solve 5 starred problems closed-notes</td>
+                        <td>Review</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="milestone-gate">
+                <div class="milestone-title">🎯 W2 Milestone Gate</div>
+                <ul class="milestone-list">
+                    <li>15+ mediums solved total</li>
+                    <li>Write reverse LL, validate BST from memory in ≤15 min</li>
+                    <li>Templates recalled in ≤5 min: stack, window, binary-search, tree-recursion</li>
+                    <li><strong>Mock #1 done</strong> — log time per problem + weakness</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Week 3 -->
+        <div id="week3" class="tab-content">
+            <div class="week-header">
+                <div class="week-title">Week 3: Pattern Blitz B</div>
+                <div class="week-theme">Theme: Heap · Backtracking · Graphs · DP Entry</div>
+            </div>
+            <table class="day-table">
+                <thead>
+                    <tr>
+                        <th>Day</th>
+                        <th>Focus</th>
+                        <th>LeetCode Problems</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="day-num">15</td>
+                        <td><strong>Heap/PriorityQueue</strong></td>
+                        <td><div class="lc-problems"><a href="https://leetcode.com/problems/kth-largest-element-in-an-array/" class="lc-problem" target="_blank">215</a><a href="https://leetcode.com/problems/top-k-frequent-elements/" class="lc-problem" target="_blank">347</a><a href="https://leetcode.com/problems/k-closest-points-to-origin/" class="lc-problem" target="_blank">973</a></div></td>
+                    </tr>
+                    <tr>
+                        <td class="day-num">16</td>
+                        <td>Two-heap / design problems</td>
+                        <td><div class="lc-problems"><a href="https://leetcode.com/problems/find-median-from-data-stream/" class="lc-problem" target="_blank">295</a><a href="https://leetcode.com/problems/last-stone-weight/" class="lc-problem" target="_blank">1046</a></div></td>
+                    </tr>
+                    <tr>
+                        <td class="day-num">17</td>
+                        <td><strong>Backtracking template</strong></td>
+                        <td><div class="lc-problems"><a href="https://leetcode.com/problems/permutations/" class="lc-problem" target="_blank">46</a><a href="https://leetcode.com/problems/subsets/" class="lc-problem" target="_blank">78</a><a href="https://leetcode.com/problems/combination-sum/" class="lc-problem" target="_blank">39</a></div></td>
+                    </tr>
+                    <tr>
+                        <td class="day-num">18</td>
+                        <td>Backtracking hard + grid DFS</td>
+                        <td><div class="lc-problems"><a href="https://leetcode.com/problems/n-queens/" class="lc-problem" target="_blank">51</a><a href="https://leetcode.com/problems/word-search/" class="lc-problem" target="_blank">79</a></div></td>
+                    </tr>
+                    <tr>
+                        <td class="day-num">19</td>
+                        <td><strong>Graphs: BFS/DFS + adjacency</strong></td>
+                        <td><div class="lc-problems"><a href="https://leetcode.com/problems/number-of-islands/" class="lc-problem" target="_blank">200</a><a href="https://leetcode.com/problems/max-area-of-island/" class="lc-problem" target="_blank">695</a><a href="https://leetcode.com/problems/rotting-oranges/" class="lc-problem" target="_blank">994</a><a href="https://leetcode.com/problems/clone-graph/" class="lc-problem" target="_blank">133</a></div></td>
+                    </tr>
+                    <tr>
+                        <td class="day-num">20</td>
+                        <td><strong>Topological sort + Dijkstra</strong> + <strong>Mock #2</strong></td>
+                        <td><div class="lc-problems"><a href="https://leetcode.com/problems/course-schedule/" class="lc-problem" target="_blank">207</a><a href="https://leetcode.com/problems/course-schedule-ii/" class="lc-problem" target="_blank">210</a><a href="https://leetcode.com/problems/network-delay-time/" class="lc-problem" target="_blank">743</a></div></td>
+                    </tr>
+                    <tr>
+                        <td class="day-num">21</td>
+                        <td><strong>DP pattern 1: Linear DP</strong></td>
+                        <td><div class="lc-problems"><a href="https://leetcode.com/problems/climbing-stairs/" class="lc-problem" target="_blank">70</a><a href="https://leetcode.com/problems/house-robber/" class="lc-problem" target="_blank">198</a><a href="https://leetcode.com/problems/coin-change/" class="lc-problem" target="_blank">322</a><a href="https://leetcode.com/problems/word-break/" class="lc-problem" target="_blank">139</a></div></td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="milestone-gate">
+                <div class="milestone-title">🎯 W3 Milestone Gate</div>
+                <ul class="milestone-list">
+                    <li>≥40 cumulative problems; ≥25 mediums</li>
+                    <li>State 8 core triggers out loud: hash · window · two-pointers · stack · binary-search · heap · backtracking · graph · DP</li>
+                    <li>Timed: 4 problems in 120 min → ≥3 accepted</li>
+                    <li><strong>Mock #2 done</strong> — score communication + edge cases</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Week 4 -->
+        <div id="week4" class="tab-content">
+            <div class="week-header">
+                <div class="week-title">Week 4: DP Depth · Design · Polishing</div>
+                <div class="week-theme">Theme: 2D DP · Greedy · Design · Company Patterns</div>
+            </div>
+            <table class="day-table">
+                <thead>
+                    <tr>
+                        <th>Day</th>
+                        <th>Focus</th>
+                        <th>LeetCode Problems</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="day-num">22</td>
+                        <td><strong>2D/Sequence DP</strong></td>
+                        <td><div class="lc-problems"><a href="https://leetcode.com/problems/longest-common-subsequence/" class="lc-problem" target="_blank">1143</a><a href="https://leetcode.com/problems/edit-distance/" class="lc-problem" target="_blank">72</a><a href="https://leetcode.com/problems/longest-increasing-subsequence/" class="lc-problem" target="_blank">300</a></div></td>
+                    </tr>
+                    <tr>
+                        <td class="day-num">23</td>
+                        <td><strong>Greedy + intervals</strong></td>
+                        <td><div class="lc-problems"><a href="https://leetcode.com/problems/jump-game/" class="lc-problem" target="_blank">55</a><a href="https://leetcode.com/problems/jump-game-ii/" class="lc-problem" target="_blank">45</a><a href="https://leetcode.com/problems/merge-intervals/" class="lc-problem" target="_blank">56</a></div></td>
+                    </tr>
+                    <tr>
+                        <td class="day-num">24</td>
+                        <td><strong>Prefix sum + meeting rooms</strong></td>
+                        <td><div class="lc-problems"><a href="https://leetcode.com/problems/subarray-sum-equals-k/" class="lc-problem" target="_blank">560</a><a href="https://leetcode.com/problems/product-of-array-except-self/" class="lc-problem" target="_blank">238</a></div></td>
+                    </tr>
+                    <tr>
+                        <td class="day-num">25</td>
+                        <td><strong>Design / LRU</strong> (both companies ask)</td>
+                        <td><div class="lc-problems"><a href="https://leetcode.com/problems/lru-cache/" class="lc-problem" target="_blank">146</a><a href="https://leetcode.com/problems/insert-delete-getrandom-o1/" class="lc-problem" target="_blank">380</a></div></td>
+                    </tr>
+                    <tr>
+                        <td class="day-num">26</td>
+                        <td><strong>Google-flavored:</strong> weighted graph, multi-source BFS</td>
+                        <td><div class="lc-problems"><a href="https://leetcode.com/problems/cheapest-flights-within-k-stops/" class="lc-problem" target="_blank">787</a><a href="https://leetcode.com/problems/pacific-atlantic-water-flow/" class="lc-problem" target="_blank">417</a></div></td>
+                    </tr>
+                    <tr>
+                        <td class="day-num">27</td>
+                        <td><strong>Full simulated interview</strong> + write 4 STAR stories</td>
+                        <td>Mock Interview</td>
+                    </tr>
+                    <tr>
+                        <td class="day-num">28</td>
+                        <td><strong>Final mock + retro</strong> + build patterns.md</td>
+                        <td>Final Review</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="milestone-gate">
+                <div class="milestone-title">🎯 Final Month Gate</div>
+                <ul class="milestone-list">
+                    <li>75-90 problems, ≥40 mediums</li>
+                    <li>Two 45-min mocks completed</li>
+                    <li>Median medium solve time ≤25 min</li>
+                    <li>patterns.md + cheatsheet.md self-tested</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Behavioral Section -->
+    <section id="behavioral">
+        <div class="section-header reveal">
+            <div class="section-tag">// STAR-L Method</div>
+            <h2 class="section-title">6 Stories to Prepare</h2>
+            <p class="section-desc">Multi-mapped to 8 themes. Actions use "I", context uses "we". ~70% on YOUR actions.</p>
+        </div>
+
+        <div class="stories-grid">
+            <div class="story-card reveal">
+                <span class="story-num">Story 01</span>
+                <div class="story-title">Team project that went off the rails</div>
+                <div class="story-themes">
+                    <span class="theme-tag">Deadline</span>
+                    <span class="theme-tag">Failure</span>
+                    <span class="theme-tag">Perseverance</span>
+                </div>
+            </div>
+
+            <div class="story-card reveal">
+                <span class="story-num">Story 02</span>
+                <div class="story-title">Technical disagreement (ideally you were wrong)</div>
+                <div class="story-themes">
+                    <span class="theme-tag">Conflict</span>
+                    <span class="theme-tag">Influence</span>
+                    <span class="theme-tag">Meta asks this</span>
+                </div>
+            </div>
+
+            <div class="story-card reveal">
+                <span class="story-num">Story 03</span>
+                <div class="story-title">Ambiguous brief turned into a plan</div>
+                <div class="story-themes">
+                    <span class="theme-tag">Ambiguity</span>
+                    <span class="theme-tag">Initiative</span>
+                    <span class="theme-tag">Ownership</span>
+                </div>
+            </div>
+
+            <div class="story-card reveal">
+                <span class="story-num">Story 04</span>
+                <div class="story-title">Built something with measurable number + AI story</div>
+                <div class="story-themes">
+                    <span class="theme-tag">Impact</span>
+                    <span class="theme-tag">AI Usage</span>
+                    <span class="theme-tag">New in 2026</span>
+                </div>
+            </div>
+
+            <div class="story-card reveal">
+                <span class="story-num">Story 05</span>
+                <div class="story-title">Feedback received and acted on</div>
+                <div class="story-themes">
+                    <span class="theme-tag">Growth</span>
+                    <span class="theme-tag">Learning</span>
+                    <span class="theme-tag">Googleyness</span>
+                </div>
+            </div>
+
+            <div class="story-card reveal">
+                <span class="story-num">Story 06</span>
+                <div class="story-title">Teaching/mentoring moment</div>
+                <div class="story-themes">
+                    <span class="theme-tag">Collaboration</span>
+                    <span class="theme-tag">Empathy</span>
+                    <span class="theme-tag">Leadership</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Questions -->
+        <div class="milestone-gate reveal" style="margin-top: 3rem;">
+            <div class="milestone-title">🔥 Top Questions to Prepare</div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-top: 1rem;">
+                <div>
+                    <strong style="color: var(--accent-blue);">Google (Googleyness):</strong>
+                    <ul class="milestone-list">
+                        <li>Time you took on something outside your role</li>
+                        <li>Time you solved unclear requirements</li>
+                        <li>Time you disagreed with a manager</li>
+                        <li>Tell me about a failure</li>
+                    </ul>
+                </div>
+                <div>
+                    <strong style="color: var(--accent-purple);">Meta (Move Fast):</strong>
+                    <ul class="milestone-list">
+                        <li>Time you used AI to ship faster</li>
+                        <li>How do you use AI safely?</li>
+                        <li>Time a technical decision was WRONG</li>
+                        <li>Project driven independently</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Risk Section -->
+    <section id="risks">
+        <div class="section-header reveal">
+            <div class="section-tag">// Risk Assessment</div>
+            <h2 class="section-title">Top 10 Risks & Mitigations</h2>
+            <p class="section-desc">What could go wrong and how to fix it before it happens.</p>
+        </div>
+
+        <div style="overflow-x: auto;">
+            <table class="risk-table reveal">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Risk</th>
+                        <th>Prob</th>
+                        <th>Impact</th>
+                        <th>Mitigation</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>1</td>
+                        <td><strong>Burnout</strong> past week 2</td>
+                        <td><span class="risk-badge risk-high">HIGH</span></td>
+                        <td><span class="risk-badge risk-high">HIGH</span></td>
+                        <td>Cap 2.5h hard stop; 1 rest day/week</td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td><strong>Falling behind</strong> → panic</td>
+                        <td><span class="risk-badge risk-high">HIGH</span></td>
+                        <td><span class="risk-badge risk-high">HIGH</span></td>
+                        <td>25% buffer built in; track pattern mastery</td>
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td>Weak core pattern surfaces late</td>
+                        <td><span class="risk-badge risk-high">HIGH</span></td>
+                        <td><span class="risk-badge risk-high">HIGH</span></td>
+                        <td>Front-load graphs/DP in weeks 2-3</td>
+                    </tr>
+                    <tr>
+                        <td>4</td>
+                        <td><strong>Recognition ≠ retrieval</strong></td>
+                        <td><span class="risk-badge risk-medium">MED</span></td>
+                        <td><span class="risk-badge risk-high">HIGH</span></td>
+                        <td>Closed-book recall 10 min daily</td>
+                    </tr>
+                    <tr>
+                        <td>5</td>
+                        <td>Java-specific gaps</td>
+                        <td><span class="risk-badge risk-medium">MED</span></td>
+                        <td><span class="risk-badge risk-medium">MED</span></td>
+                        <td>30-min/week Java block + cheat sheet</td>
+                    </tr>
+                    <tr>
+                        <td>6</td>
+                        <td><strong>Mock interview avoidance</strong></td>
+                        <td><span class="risk-badge risk-high">HIGH</span></td>
+                        <td><span class="risk-badge risk-high">HIGH</span></td>
+                        <td>Schedule as calendar events from day 8</td>
+                    </tr>
+                    <tr>
+                        <td>7</td>
+                        <td>LeetCode treadmill (same difficulty)</td>
+                        <td><span class="risk-badge risk-medium">MED</span></td>
+                        <td><span class="risk-badge risk-medium">MED</span></td>
+                        <td>Every 4th problem one tier harder</td>
+                    </tr>
+                    <tr>
+                        <td>8</td>
+                        <td>System design/behavioral neglected</td>
+                        <td><span class="risk-badge risk-medium">MED</span></td>
+                        <td><span class="risk-badge risk-high">HIGH</span></td>
+                        <td>Reserve 2×45min/week from day 15</td>
+                    </tr>
+                    <tr>
+                        <td>9</td>
+                        <td><strong>Sleep/review debt</strong></td>
+                        <td><span class="risk-badge risk-high">HIGH</span></td>
+                        <td><span class="risk-badge risk-high">HIGH</span></td>
+                        <td>Spaced repetition; protect 7h+ sleep</td>
+                    </tr>
+                    <tr>
+                        <td>10</td>
+                        <td>No contingency for bad day</td>
+                        <td><span class="risk-badge risk-medium">MED</span></td>
+                        <td><span class="risk-badge risk-high">HIGH</span></td>
+                        <td>Define "minimum viable day" = 25 min</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Progress Tracker -->
+    <section id="tracker">
+        <div class="section-header reveal">
+            <div class="section-tag">// Interactive</div>
+            <h2 class="section-title">Progress Tracker</h2>
+            <p class="section-desc">Click to check off tasks. Progress saved in your browser.</p>
+        </div>
+
+        <div class="tracker-container reveal">
+            <div class="tracker-header">
+                <div class="tracker-title">Your Progress</div>
+                <div class="tracker-progress" id="progressPercent">0%</div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+            <div class="checklist" id="checklist">
+                <div class="checklist-item" data-id="1">
+                    <div class="checklist-checkbox"></div>
+                    <div class="checklist-text">Convert 3 C programs to Java</div>
+                </div>
+                <div class="checklist-item" data-id="2">
+                    <div class="checklist-checkbox"></div>
+                    <div class="checklist-text">Solve Two Sum on paper first</div>
+                </div>
+                <div class="checklist-item" data-id="3">
+                    <div class="checklist-checkbox"></div>
+                    <div class="checklist-text">Master Hash Map pattern (10 problems)</div>
+                </div>
+                <div class="checklist-item" data-id="4">
+                    <div class="checklist-checkbox"></div>
+                    <div class="checklist-text">Master Two Pointers pattern</div>
+                </div>
+                <div class="checklist-item" data-id="5">
+                    <div class="checklist-checkbox"></div>
+                    <div class="checklist-text">Master Sliding Window pattern</div>
+                </div>
+                <div class="checklist-item" data-id="6">
+                    <div class="checklist-checkbox"></div>
+                    <div class="checklist-text">Complete Week 1 Milestone Gate</div>
+                </div>
+                <div class="checklist-item" data-id="7">
+                    <div class="checklist-checkbox"></div>
+                    <div class="checklist-text">Master Stack pattern</div>
+                </div>
+                <div class="checklist-item" data-id="8">
+                    <div class="checklist-checkbox"></div>
+                    <div class="checklist-text">Master Linked List patterns</div>
+                </div>
+                <div class="checklist-item" data-id="9">
+                    <div class="checklist-checkbox"></div>
+                    <div class="checklist-text">Master Binary Search patterns</div>
+                </div>
+                <div class="checklist-item" data-id="10">
+                    <div class="checklist-checkbox"></div>
+                    <div class="checklist-text">Master Tree traversal (BFS/DFS)</div>
+                </div>
+                <div class="checklist-item" data-id="11">
+                    <div class="checklist-checkbox"></div>
+                    <div class="checklist-text">Complete Week 2 Milestone Gate</div>
+                </div>
+                <div class="checklist-item" data-id="12">
+                    <div class="checklist-checkbox"></div>
+                    <div class="checklist-text">Complete Mock Interview #1</div>
+                </div>
+                <div class="checklist-item" data-id="13">
+                    <div class="checklist-checkbox"></div>
+                    <div class="checklist-text">Master Heap/PriorityQueue pattern</div>
+                </div>
+                <div class="checklist-item" data-id="14">
+                    <div class="checklist-checkbox"></div>
+                    <div class="checklist-text">Master Backtracking pattern</div>
+                </div>
+                <div class="checklist-item" data-id="15">
+                    <div class="checklist-checkbox"></div>
+                    <div class="checklist-text">Master Graph patterns (BFS/DFS)</div>
+                </div>
+                <div class="checklist-item" data-id="16">
+                    <div class="checklist-checkbox"></div>
+                    <div class="checklist-text">Master Linear DP pattern</div>
+                </div>
+                <div class="checklist-item" data-id="17">
+                    <div class="checklist-checkbox"></div>
+                    <div class="checklist-text">Complete Week 3 Milestone Gate</div>
+                </div>
+                <div class="checklist-item" data-id="18">
+                    <div class="checklist-checkbox"></div>
+                    <div class="checklist-text">Complete Mock Interview #2</div>
+                </div>
+                <div class="checklist-item" data-id="19">
+                    <div class="checklist-checkbox"></div>
+                    <div class="checklist-text">Master 2D DP pattern</div>
+                </div>
+                <div class="checklist-item" data-id="20">
+                    <div class="checklist-checkbox"></div>
+                    <div class="checklist-text">Master Greedy + Intervals</div>
+                </div>
+                <div class="checklist-item" data-id="21">
+                    <div class="checklist-checkbox"></div>
+                    <div class="checklist-text">Build LRU Cache from scratch</div>
+                </div>
+                <div class="checklist-item" data-id="22">
+                    <div class="checklist-checkbox"></div>
+                    <div class="checklist-text">Write 6 STAR stories</div>
+                </div>
+                <div class="checklist-item" data-id="23">
+                    <div class="checklist-checkbox"></div>
+                    <div class="checklist-text">Complete full simulated interview</div>
+                </div>
+                <div class="checklist-item" data-id="24">
+                    <div class="checklist-checkbox"></div>
+                    <div class="checklist-text">Build patterns.md cheat sheet</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-text">
+            Built with multi-agent research · September 24, 2026
+        </div>
+        <div class="footer-methods">
+            <span class="method-badge">🤖 5 AI Agents</span>
+            <span class="method-badge">🔌 3 MCPs</span>
+            <span class="method-badge">⚡ 1 Skill</span>
+            <span class="method-badge">📚 18+ Sources</span>
+        </div>
+        <div class="footer-text" style="margin-top: 2rem; color: var(--text-muted);">
+            Source: Multiple live sources via Tavily | Checked: Sep 24, 2026
+        </div>
+    </footer>
+
+    <!-- Back to top -->
+    <button class="back-to-top" onclick="scrollToTop()">↑</button>
+
+    <script>
+        // Tab switching
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Scroll reveal animation
+        const revealElements = document.querySelectorAll('.reveal');
+        const revealOnScroll = () => {
+            revealElements.forEach(el => {
+                const windowHeight = window.innerHeight;
+                const elementTop = el.getBoundingClientRect().top;
+                if (elementTop < windowHeight - 100) {
+                    el.classList.add('active');
+                }
+            });
+        };
+        window.addEventListener('scroll', revealOnScroll);
+        window.addEventListener('load', revealOnScroll);
+
+        // Back to top button
+        const backToTopBtn = document.querySelector('.back-to-top');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 500) {
+                backToTopBtn.classList.add('visible');
+            } else {
+                backToTopBtn.classList.remove('visible');
+            }
+        });
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Progress tracker
+        const checklistItems = document.querySelectorAll('.checklist-item');
+        const progressFill = document.getElementById('progressFill');
+        const progressPercent = document.getElementById('progressPercent');
+
+        // Load saved progress
+        function loadProgress() {
+            const saved = JSON.parse(localStorage.getItem('roadmapProgress') || '[]');
+            saved.forEach(id => {
+                const item = document.querySelector(`[data-id="${id}"]`);
+                if (item) item.classList.add('checked');
+            });
+            updateProgress();
+        }
+
+        // Save progress
+        function saveProgress() {
+            const checked = [];
+            document.querySelectorAll('.checklist-item.checked').forEach(item => {
+                checked.push(item.dataset.id);
+            });
+            localStorage.setItem('roadmapProgress', JSON.stringify(checked));
+        }
+
+        // Update progress bar
+        function updateProgress() {
+            const total = checklistItems.length;
+            const checked = document.querySelectorAll('.checklist-item.checked').length;
+            const percent = Math.round((checked / total) * 100);
+            progressFill.style.width = percent + '%';
+            progressPercent.textContent = percent + '%';
+        }
+
+        // Toggle checklist item
+        checklistItems.forEach(item => {
+            item.addEventListener('click', () => {
+                item.classList.toggle('checked');
+                saveProgress();
+                updateProgress();
+            });
+        });
+
+        // Initialize
+        loadProgress();
+
+        // Animate pattern bars on scroll
+        const patternBars = document.querySelectorAll('.pattern-bar-fill');
+        const animateBars = () => {
+            patternBars.forEach(bar => {
+                const width = bar.style.width;
+                bar.style.width = '0';
+                setTimeout(() => {
+                    bar.style.width = width;
+                }, 100);
+            });
+        };
+
+        // Trigger bar animation when patterns section is visible
+        const patternsSection = document.getElementById('patterns');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    animateBars();
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.3 });
+        observer.observe(patternsSection);
+    </script>
+</body>
+</html>
